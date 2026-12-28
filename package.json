@@ -21,10 +21,12 @@
     "db:lokal": "bash scripts/db-lokal.sh",
     "db:buat-migrasi": "drizzle-kit generate",
     "db:migrasi": "tsx --env-file-if-exists=.env.local scripts/migrasi.ts",
+    "db:akun-pertama": "tsx --env-file-if-exists=.env.local scripts/akun-pertama.ts",
     "db:data-demo": "tsx --env-file-if-exists=.env.local scripts/isi-data-demo.ts"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "6.0.1",
+    "@vercel/functions": "4.0.8",
     "better-auth": "1.7.32",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

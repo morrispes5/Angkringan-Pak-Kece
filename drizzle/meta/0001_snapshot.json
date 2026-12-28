@@ -1,0 +1,1451 @@
+{
+  "id": "d17763e4-91e1-4a18-86f6-372918be1491",
+  "prevId": "470a1d99-5e0d-46f6-902b-578040229a76",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.admin": {
+      "name": "admin",
+      "schema": "",
+      "columns": {
+        "username": {
+          "name": "username",
+          "type": "varchar(30)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama_lengkap": {
+          "name": "nama_lengkap",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_autentikasi": {
+          "name": "id_autentikasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "uk_admin_username": {
+          "name": "uk_admin_username",
+          "columns": [
+            {
+              "expression": "lower(\"username\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "admin_id_autentikasi_user_id_fk": {
+          "name": "admin_id_autentikasi_user_id_fk",
+          "tableFrom": "admin",
+          "tableTo": "user",
+          "columnsFrom": [
+            "id_autentikasi"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uk_admin_autentikasi": {
+          "name": "uk_admin_autentikasi",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id_autentikasi"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cabang": {
+      "name": "cabang",
+      "schema": "",
+      "columns": {
+        "kode_cabang": {
+          "name": "kode_cabang",
+          "type": "varchar(5)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama_cabang": {
+          "name": "nama_cabang",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alamat": {
+          "name": "alamat",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "uk_cabang_nama": {
+          "name": "uk_cabang_nama",
+          "columns": [
+            {
+              "expression": "lower(\"nama_cabang\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.detail_pembelian": {
+      "name": "detail_pembelian",
+      "schema": "",
+      "columns": {
+        "no_pembelian": {
+          "name": "no_pembelian",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kode_menu": {
+          "name": "kode_menu",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_beli": {
+          "name": "harga_beli",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_detail_pembelian_menu": {
+          "name": "idx_detail_pembelian_menu",
+          "columns": [
+            {
+              "expression": "kode_menu",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "detail_pembelian_no_pembelian_pembelian_no_pembelian_fk": {
+          "name": "detail_pembelian_no_pembelian_pembelian_no_pembelian_fk",
+          "tableFrom": "detail_pembelian",
+          "tableTo": "pembelian",
+          "columnsFrom": [
+            "no_pembelian"
+          ],
+          "columnsTo": [
+            "no_pembelian"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "detail_pembelian_kode_menu_menu_kode_menu_fk": {
+          "name": "detail_pembelian_kode_menu_menu_kode_menu_fk",
+          "tableFrom": "detail_pembelian",
+          "tableTo": "menu",
+          "columnsFrom": [
+            "kode_menu"
+          ],
+          "columnsTo": [
+            "kode_menu"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_detail_pembelian": {
+          "name": "pk_detail_pembelian",
+          "columns": [
+            "no_pembelian",
+            "kode_menu"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_detail_pembelian": {
+          "name": "chk_detail_pembelian",
+          "value": "\"detail_pembelian\".\"qty\" > 0 and \"detail_pembelian\".\"harga_beli\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.detail_penjualan": {
+      "name": "detail_penjualan",
+      "schema": "",
+      "columns": {
+        "no_nota": {
+          "name": "no_nota",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kode_menu": {
+          "name": "kode_menu",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_jual": {
+          "name": "harga_jual",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_beli": {
+          "name": "harga_beli",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_detail_penjualan_menu": {
+          "name": "idx_detail_penjualan_menu",
+          "columns": [
+            {
+              "expression": "kode_menu",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "detail_penjualan_no_nota_penjualan_no_nota_fk": {
+          "name": "detail_penjualan_no_nota_penjualan_no_nota_fk",
+          "tableFrom": "detail_penjualan",
+          "tableTo": "penjualan",
+          "columnsFrom": [
+            "no_nota"
+          ],
+          "columnsTo": [
+            "no_nota"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "detail_penjualan_kode_menu_menu_kode_menu_fk": {
+          "name": "detail_penjualan_kode_menu_menu_kode_menu_fk",
+          "tableFrom": "detail_penjualan",
+          "tableTo": "menu",
+          "columnsFrom": [
+            "kode_menu"
+          ],
+          "columnsTo": [
+            "kode_menu"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_detail_penjualan": {
+          "name": "pk_detail_penjualan",
+          "columns": [
+            "no_nota",
+            "kode_menu"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_detail_penjualan": {
+          "name": "chk_detail_penjualan",
+          "value": "\"detail_penjualan\".\"qty\" >= 0 and \"detail_penjualan\".\"harga_jual\" >= 0 and \"detail_penjualan\".\"harga_beli\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.detail_retur": {
+      "name": "detail_retur",
+      "schema": "",
+      "columns": {
+        "no_retur": {
+          "name": "no_retur",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kode_menu": {
+          "name": "kode_menu",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_beli": {
+          "name": "harga_beli",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_detail_retur_menu": {
+          "name": "idx_detail_retur_menu",
+          "columns": [
+            {
+              "expression": "kode_menu",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "detail_retur_no_retur_retur_no_retur_fk": {
+          "name": "detail_retur_no_retur_retur_no_retur_fk",
+          "tableFrom": "detail_retur",
+          "tableTo": "retur",
+          "columnsFrom": [
+            "no_retur"
+          ],
+          "columnsTo": [
+            "no_retur"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "detail_retur_kode_menu_menu_kode_menu_fk": {
+          "name": "detail_retur_kode_menu_menu_kode_menu_fk",
+          "tableFrom": "detail_retur",
+          "tableTo": "menu",
+          "columnsFrom": [
+            "kode_menu"
+          ],
+          "columnsTo": [
+            "kode_menu"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_detail_retur": {
+          "name": "pk_detail_retur",
+          "columns": [
+            "no_retur",
+            "kode_menu"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_detail_retur": {
+          "name": "chk_detail_retur",
+          "value": "\"detail_retur\".\"qty\" > 0 and \"detail_retur\".\"harga_beli\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.kategori_menu": {
+      "name": "kategori_menu",
+      "schema": "",
+      "columns": {
+        "nama_kategori": {
+          "name": "nama_kategori",
+          "type": "varchar(50)",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "uk_kategori_nama": {
+          "name": "uk_kategori_nama",
+          "columns": [
+            {
+              "expression": "lower(\"nama_kategori\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.menu": {
+      "name": "menu",
+      "schema": "",
+      "columns": {
+        "kode_menu": {
+          "name": "kode_menu",
+          "type": "varchar(20)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama_kategori": {
+          "name": "nama_kategori",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nama_menu": {
+          "name": "nama_menu",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_beli": {
+          "name": "harga_beli",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_jual": {
+          "name": "harga_jual",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gambar": {
+          "name": "gambar",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'lainnya'"
+        }
+      },
+      "indexes": {
+        "uk_menu_nama": {
+          "name": "uk_menu_nama",
+          "columns": [
+            {
+              "expression": "lower(\"nama_menu\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_menu_kategori": {
+          "name": "idx_menu_kategori",
+          "columns": [
+            {
+              "expression": "nama_kategori",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "menu_nama_kategori_kategori_menu_nama_kategori_fk": {
+          "name": "menu_nama_kategori_kategori_menu_nama_kategori_fk",
+          "tableFrom": "menu",
+          "tableTo": "kategori_menu",
+          "columnsFrom": [
+            "nama_kategori"
+          ],
+          "columnsTo": [
+            "nama_kategori"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_menu_harga_beli": {
+          "name": "chk_menu_harga_beli",
+          "value": "\"menu\".\"harga_beli\" >= 0"
+        },
+        "chk_menu_harga_jual": {
+          "name": "chk_menu_harga_jual",
+          "value": "\"menu\".\"harga_jual\" >= \"menu\".\"harga_beli\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pembelian": {
+      "name": "pembelian",
+      "schema": "",
+      "columns": {
+        "no_pembelian": {
+          "name": "no_pembelian",
+          "type": "varchar(20)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kode_cabang": {
+          "name": "kode_cabang",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal": {
+          "name": "tanggal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_pembelian_admin": {
+          "name": "idx_pembelian_admin",
+          "columns": [
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "pembelian_kode_cabang_cabang_kode_cabang_fk": {
+          "name": "pembelian_kode_cabang_cabang_kode_cabang_fk",
+          "tableFrom": "pembelian",
+          "tableTo": "cabang",
+          "columnsFrom": [
+            "kode_cabang"
+          ],
+          "columnsTo": [
+            "kode_cabang"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "pembelian_username_admin_username_fk": {
+          "name": "pembelian_username_admin_username_fk",
+          "tableFrom": "pembelian",
+          "tableTo": "admin",
+          "columnsFrom": [
+            "username"
+          ],
+          "columnsTo": [
+            "username"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uk_pembelian_hari": {
+          "name": "uk_pembelian_hari",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kode_cabang",
+            "tanggal"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pengaturan": {
+      "name": "pengaturan",
+      "schema": "",
+      "columns": {
+        "kode_cabang": {
+          "name": "kode_cabang",
+          "type": "varchar(5)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "upah_harian": {
+          "name": "upah_harian",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 50000
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pengaturan_kode_cabang_cabang_kode_cabang_fk": {
+          "name": "pengaturan_kode_cabang_cabang_kode_cabang_fk",
+          "tableFrom": "pengaturan",
+          "tableTo": "cabang",
+          "columnsFrom": [
+            "kode_cabang"
+          ],
+          "columnsTo": [
+            "kode_cabang"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_pengaturan_upah": {
+          "name": "chk_pengaturan_upah",
+          "value": "\"pengaturan\".\"upah_harian\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pengeluaran": {
+      "name": "pengeluaran",
+      "schema": "",
+      "columns": {
+        "no_pengeluaran": {
+          "name": "no_pengeluaran",
+          "type": "varchar(20)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kode_cabang": {
+          "name": "kode_cabang",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal": {
+          "name": "tanggal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kategori": {
+          "name": "kategori",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "keterangan": {
+          "name": "keterangan",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nominal": {
+          "name": "nominal",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_pengeluaran_hari": {
+          "name": "idx_pengeluaran_hari",
+          "columns": [
+            {
+              "expression": "kode_cabang",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tanggal",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_pengeluaran_admin": {
+          "name": "idx_pengeluaran_admin",
+          "columns": [
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "pengeluaran_kode_cabang_cabang_kode_cabang_fk": {
+          "name": "pengeluaran_kode_cabang_cabang_kode_cabang_fk",
+          "tableFrom": "pengeluaran",
+          "tableTo": "cabang",
+          "columnsFrom": [
+            "kode_cabang"
+          ],
+          "columnsTo": [
+            "kode_cabang"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "pengeluaran_username_admin_username_fk": {
+          "name": "pengeluaran_username_admin_username_fk",
+          "tableFrom": "pengeluaran",
+          "tableTo": "admin",
+          "columnsFrom": [
+            "username"
+          ],
+          "columnsTo": [
+            "username"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_pengeluaran_kategori": {
+          "name": "chk_pengeluaran_kategori",
+          "value": "\"pengeluaran\".\"kategori\" in ('UPAH', 'LAINNYA')"
+        },
+        "chk_pengeluaran_nominal": {
+          "name": "chk_pengeluaran_nominal",
+          "value": "\"pengeluaran\".\"nominal\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.penjualan": {
+      "name": "penjualan",
+      "schema": "",
+      "columns": {
+        "no_nota": {
+          "name": "no_nota",
+          "type": "varchar(20)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kode_cabang": {
+          "name": "kode_cabang",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal": {
+          "name": "tanggal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uang_qris": {
+          "name": "uang_qris",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uang_tunai": {
+          "name": "uang_tunai",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "idx_penjualan_admin": {
+          "name": "idx_penjualan_admin",
+          "columns": [
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "penjualan_kode_cabang_cabang_kode_cabang_fk": {
+          "name": "penjualan_kode_cabang_cabang_kode_cabang_fk",
+          "tableFrom": "penjualan",
+          "tableTo": "cabang",
+          "columnsFrom": [
+            "kode_cabang"
+          ],
+          "columnsTo": [
+            "kode_cabang"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "penjualan_username_admin_username_fk": {
+          "name": "penjualan_username_admin_username_fk",
+          "tableFrom": "penjualan",
+          "tableTo": "admin",
+          "columnsFrom": [
+            "username"
+          ],
+          "columnsTo": [
+            "username"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uk_penjualan_hari": {
+          "name": "uk_penjualan_hari",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kode_cabang",
+            "tanggal"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_penjualan_uang": {
+          "name": "chk_penjualan_uang",
+          "value": "\"penjualan\".\"uang_qris\" >= 0 and \"penjualan\".\"uang_tunai\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.retur": {
+      "name": "retur",
+      "schema": "",
+      "columns": {
+        "no_retur": {
+          "name": "no_retur",
+          "type": "varchar(20)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kode_cabang": {
+          "name": "kode_cabang",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal": {
+          "name": "tanggal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_retur_admin": {
+          "name": "idx_retur_admin",
+          "columns": [
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "retur_kode_cabang_cabang_kode_cabang_fk": {
+          "name": "retur_kode_cabang_cabang_kode_cabang_fk",
+          "tableFrom": "retur",
+          "tableTo": "cabang",
+          "columnsFrom": [
+            "kode_cabang"
+          ],
+          "columnsTo": [
+            "kode_cabang"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "retur_username_admin_username_fk": {
+          "name": "retur_username_admin_username_fk",
+          "tableFrom": "retur",
+          "tableTo": "admin",
+          "columnsFrom": [
+            "username"
+          ],
+          "columnsTo": [
+            "username"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uk_retur_hari": {
+          "name": "uk_retur_hari",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kode_cabang",
+            "tanggal"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.account": {
+      "name": "account",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_account_user": {
+          "name": "idx_account_user",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "account_user_id_user_id_fk": {
+          "name": "account_user_id_user_id_fk",
+          "tableFrom": "account",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rate_limit": {
+      "name": "rate_limit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_request": {
+          "name": "last_request",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rate_limit_key_unique": {
+          "name": "rate_limit_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.session": {
+      "name": "session",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_session_user": {
+          "name": "idx_session_user",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "session_user_id_user_id_fk": {
+          "name": "session_user_id_user_id_fk",
+          "tableFrom": "session",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "session_token_unique": {
+          "name": "session_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user": {
+      "name": "user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_username": {
+          "name": "display_username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        },
+        "user_username_unique": {
+          "name": "user_username_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "username"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.verification": {
+      "name": "verification",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_verification_identifier": {
+          "name": "idx_verification_identifier",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

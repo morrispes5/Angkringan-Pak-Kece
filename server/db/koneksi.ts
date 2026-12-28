@@ -8,7 +8,10 @@ export type Database = PgDatabase<NodePgQueryResultHKT, typeof skema>;
 
 /** Kumpulan sambungan PostgreSQL. Driver yang sama dipakai untuk database lokal, CI, dan Neon. */
 export function buatKolam(alamat: string): Pool {
-  return new Pool({ connectionString: alamat, max: 5 });
+  const kolam = new Pool({ connectionString: alamat, max: 5 });
+  // Tanpa penangan ini, sambungan menganggur yang diputus Neon akan mematikan seluruh proses.
+  kolam.on('error', (galat) => console.error('Sambungan database terputus:', galat.message));
+  return kolam;
 }
 
 export function buatDatabase(kolam: Pool): Database {

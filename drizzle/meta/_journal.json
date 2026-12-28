@@ -8,6 +8,13 @@
       "when": 1798428219094,
       "tag": "0000_tabel_usaha",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798430009219,
+      "tag": "0001_autentikasi",
+      "breakpoints": true
     }
   ]
 }

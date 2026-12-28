@@ -5,8 +5,9 @@ export function alamatDatabase(): string {
   return alamat;
 }
 
-/** Server dan nama database tanpa pengguna dan kata sandi, aman untuk dicetak. */
+/** Nama database untuk dicetak. Alamat servernya tidak ditulis karena log GitHub Actions bisa dibaca umum. */
 export function namaDatabase(alamat: string): string {
-  const { host, pathname } = new URL(alamat);
-  return `${host}${pathname}`;
+  const { hostname, pathname } = new URL(alamat);
+  const lokal = ['localhost', '127.0.0.1'].includes(hostname);
+  return `${pathname.slice(1)} (${lokal ? 'di komputer ini' : 'di server lain'})`;
 }

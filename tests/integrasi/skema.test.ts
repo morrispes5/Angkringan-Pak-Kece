@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { admin, cabang, kategoriMenu, menu, pengeluaran, penjualan } from '../../server/db/skema';
+import { tulisAdmin } from '../../server/repositori/admin';
 import { contoh, db, isiDataDasar, SATE, simpan } from './alat';
 
 /** Kode kesalahan PostgreSQL: 23505 ganda, 23503 atau 23001 masih dirujuk, 23514 melanggar aturan kolom. */
@@ -21,7 +22,7 @@ describe('aturan di database', () => {
     expect(await kodeGalat(db.insert(menu).values({ ...isi, kodeMenu: 'MN-009', namaMenu: 'SATE' }))).toBe('23505');
     expect(await kodeGalat(db.insert(kategoriMenu).values({ namaKategori: 'nasi' }))).toBe('23505');
     expect(await kodeGalat(db.insert(cabang).values({ kodeCabang: 'XX', namaCabang: 'cabang bsd', alamat: '-' }))).toBe('23505');
-    expect(await kodeGalat(db.insert(admin).values({ username: 'ADMIN', namaLengkap: '-' }))).toBe('23505');
+    expect(await kodeGalat(tulisAdmin(db, { username: 'ADMIN', namaLengkap: '-', hashSandi: '-' }))).toBe('23505');
   });
 
   it('menolak nilai yang tidak masuk akal', async () => {

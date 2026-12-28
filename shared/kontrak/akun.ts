@@ -1,8 +1,8 @@
 // Isian masuk dan akun admin.
 import { z } from 'zod';
+import { SANDI_TERPENDEK } from './batas.js';
 import { isian, teksWajib } from './dasar.js';
 
-export const SANDI_TERPENDEK = 8;
 const PESAN_SANDI_PANJANG = 'Password maksimal 100 karakter';
 
 const username = teksWajib('Username wajib diisi', 30, 'Username 3 sampai 30 karakter')

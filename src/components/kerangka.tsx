@@ -11,8 +11,8 @@ import {
   IkonTutorial,
 } from '@/components/ikon';
 import { konfirmasi } from '@/components/konfirmasi';
-import { ADMIN_SEMENTARA, CABANG_SEMENTARA } from '@/lib/data-sementara';
 import { inisial } from '@/lib/format';
+import { keluar, KonteksSesi, pakaiCabang, useSesi, useSesiMentah } from '@/lib/sesi';
 
 const NAVIGASI = [
   { kunci: 'beranda', label: 'Beranda', Ikon: IkonBeranda, ke: '/beranda' },
@@ -42,6 +42,7 @@ export interface TandaRute {
 }
 
 export function Kerangka() {
+  const sesi = useSesiMentah();
   const { pathname } = useLocation();
   const tanda = useMatches().at(-1)?.handle as TandaRute | undefined;
   const tab = TAB[tanda?.nav ?? ''];
@@ -50,50 +51,55 @@ export function Kerangka() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
+  // Kosong hanya sekejap, saat sesi baru saja berakhir dan halaman masuk sedang dibuka.
+  if (!sesi) return null;
   return (
-    <div className="shell">
-      <aside className="side">
-        <Link className="brand" to="/beranda" aria-label="Angkringan Pak Kece, ke beranda">
-          <span className="brand-mark">
-            <IkonLampu />
-          </span>
-          <span className="brand-text">
-            <strong>Pak Kece</strong>
-            <span>Angkringan</span>
-          </span>
-        </Link>
-        <PilihCabang />
-        <nav className="nav" aria-label="Menu utama">
-          {NAVIGASI.map(({ kunci, label, Ikon, ke }) => {
-            const aktif = kunci === tanda?.nav;
-            return (
-              <Link key={kunci} to={ke} className={aktif ? 'active' : undefined} aria-current={aktif ? 'page' : undefined}>
-                <Ikon />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-        <PenggunaAktif />
-      </aside>
-      <main className="main">
-        {tab && (
-          <nav className="tabs" aria-label="Sub menu">
-            {tab.map(({ ke, label }) => {
-              const aktif = ke === tanda?.tab;
+    <KonteksSesi value={sesi}>
+      <div className="shell">
+        <aside className="side">
+          <Link className="brand" to="/beranda" aria-label="Angkringan Pak Kece, ke beranda">
+            <span className="brand-mark">
+              <IkonLampu />
+            </span>
+            <span className="brand-text">
+              <strong>Pak Kece</strong>
+              <span>Angkringan</span>
+            </span>
+          </Link>
+          <PilihCabang />
+          <nav className="nav" aria-label="Menu utama">
+            {NAVIGASI.map(({ kunci, label, Ikon, ke }) => {
+              const aktif = kunci === tanda?.nav;
               return (
-                <Link key={ke} to={ke} className={aktif ? 'active' : undefined} aria-current={aktif ? 'page' : undefined}>
-                  {label}
+                <Link key={kunci} to={ke} className={aktif ? 'active' : undefined} aria-current={aktif ? 'page' : undefined}>
+                  <Ikon />
+                  <span>{label}</span>
                 </Link>
               );
             })}
           </nav>
-        )}
-        <div className="page">
-          <Outlet />
-        </div>
-      </main>
-    </div>
+          <PenggunaAktif />
+        </aside>
+        <main className="main">
+          {tab && (
+            <nav className="tabs" aria-label="Sub menu">
+              {tab.map(({ ke, label }) => {
+                const aktif = ke === tanda?.tab;
+                return (
+                  <Link key={ke} to={ke} className={aktif ? 'active' : undefined} aria-current={aktif ? 'page' : undefined}>
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+          {/* Halaman dibuka ulang dari awal saat cabang diganti, supaya datanya ikut berganti. */}
+          <div className="page" key={sesi.cabang?.kodeCabang}>
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </KonteksSesi>
   );
 }
 
@@ -101,6 +107,7 @@ const KELOLA = '__kelola';
 
 function PilihCabang() {
   const pindah = useNavigate();
+  const { cabang, daftarCabang } = useSesi();
   return (
     <label className="cabang-switch">
       <span className="cabang-switch-icon">
@@ -108,12 +115,17 @@ function PilihCabang() {
       </span>
       <select
         aria-label="Pilih cabang"
-        value={CABANG_SEMENTARA.kodeCabang}
+        value={cabang?.kodeCabang}
         onChange={(e) => {
           if (e.target.value === KELOLA) pindah('/data/cabang');
+          else pakaiCabang(e.target.value);
         }}
       >
-        <option value={CABANG_SEMENTARA.kodeCabang}>{CABANG_SEMENTARA.namaCabang}</option>
+        {daftarCabang.map((c) => (
+          <option key={c.kodeCabang} value={c.kodeCabang}>
+            {c.namaCabang}
+          </option>
+        ))}
         <option value={KELOLA}>+ Kelola cabang…</option>
       </select>
     </label>
@@ -122,17 +134,19 @@ function PilihCabang() {
 
 function PenggunaAktif() {
   const pindah = useNavigate();
-  const { namaLengkap, username } = ADMIN_SEMENTARA;
+  const { pathname, search } = useLocation();
+  const { namaLengkap, username } = useSesi().admin;
 
-  async function keluar() {
+  async function tanyaKeluar() {
     const setuju = await konfirmasi({
       judul: 'Keluar?',
       pesan: 'Data yang sudah disimpan tetap aman.',
       labelYa: 'Ya, keluar',
       bahaya: false,
     });
-    // Penghapusan sesi ditambahkan pada Milestone 4.
-    if (setuju) pindah('/masuk');
+    if (!setuju) return;
+    await keluar(pathname + search);
+    await pindah('/masuk');
   }
 
   return (
@@ -144,7 +158,7 @@ function PenggunaAktif() {
         <strong>{namaLengkap}</strong>
         <span>@{username}</span>
       </span>
-      <button type="button" className="icon-btn" title="Keluar" aria-label="Keluar" onClick={keluar}>
+      <button type="button" className="icon-btn" title="Keluar" aria-label="Keluar" onClick={tanyaKeluar}>
         <IkonKeluar />
       </button>
     </div>

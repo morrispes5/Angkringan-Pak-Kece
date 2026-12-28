@@ -1,11 +1,12 @@
 import { BelumDibuat } from '@/components/belum-dibuat';
 import { KepalaHalaman } from '@/components/kepala-halaman';
-import { CABANG_SEMENTARA } from '@/lib/data-sementara';
+import { useSesi } from '@/lib/sesi';
 
 export function Catat() {
+  const { cabang } = useSesi();
   return (
     <>
-      <KepalaHalaman judul="Catat Harian" atas={CABANG_SEMENTARA.namaCabang} />
+      <KepalaHalaman judul="Catat Harian" atas={cabang?.namaCabang} />
       <BelumDibuat milestone={6} />
     </>
   );
