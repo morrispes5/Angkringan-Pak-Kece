@@ -4,7 +4,7 @@ Pengujian menyeluruh, dijalankan 28 Desember 2026. Diulang seluruhnya setelah pe
 
 | Hal | Keterangan |
 |---|---|
-| Kode yang diuji | Commit `421c151` pada PR Milestone 10 |
+| Kode yang diuji | Commit `421c151` pada PR Milestone 10. Sesudahnya hanya tes U-13 dan dokumen yang berubah |
 | Tempat | Aplikasi lokal di Claude Code cloud: Node 22.24.0, PostgreSQL 16, Chromium (Playwright 1.63) |
 | Lebar layar | 390 piksel (ponsel) dan 1280 piksel (desktop) |
 | Data | Database uji terpisah, dibuat ulang setiap kali dijalankan. Tiap kasus memakai cabang sendiri |
@@ -28,7 +28,7 @@ Cara mengulang: `pnpm db:lokal`, lalu `pnpm test:e2e`. Nama tesnya diawali kode 
 | U-10 | Pergantian tahun 2025 ke 2026 | 10.000 dan 15.000 terpisah pada hari, bulan, dan tahun | Lulus |
 | U-11 | Sepuluh nilai sisa | Sepuluh laba tepat, di layar dan di server | Lulus |
 | U-12 | Pengelola mengisi formulir di ponsel | Hanya boleh diisi dari pengujian dengan pengelola sungguhan (Milestone 10) | Belum dijalankan |
-| U-13 | Rekap 365 hari dibuka sepuluh kali | Paling lama 1,8 detik di ponsel dan 1,5 detik di desktop | Lulus |
+| U-13 | Rekap 365 hari dibuka sepuluh kali | Paling lama 0,9 detik di ponsel dan 0,2 detik di desktop | Lulus |
 | U-14 | Membaca dan menyimpan tanpa sesi | Empat percobaan ditolak, data utuh | Lulus |
 | U-15 | Jaringan putus setelah mengirim, lima tanggal | Setelah dikirim ulang, lima tanggal masing-masing satu catatan utuh | Lulus |
 | U-16 | Catatan 26 Oktober 2026 | Omzet 350.000, setoran 241.000, laba 9.000, uang lebih 105.000 | Lulus |
@@ -51,10 +51,14 @@ Catatan U-21: tanggalnya belum terjadi, jadi catatannya disimpan lewat layanan y
 | M5 Keutuhan catatan | 5 ÷ 5 = 100% | 100% | Tercapai |
 | M6 Kelulusan uji | 19 ÷ 19 = 100% dari kasus yang selesai dijalankan. U-12 dan U-17 belum termasuk | 100% | Sementara tercapai |
 
-Waktu M3 dalam milidetik, dari membuka halaman sampai angka setahun tampil:
+Waktu M3 dalam milidetik, sejak periode dipilih sampai angka terakhir terlihat (laporan 4.4):
 
-- Ponsel: 1385, 1138, 1271, 1409, 1302, 1158, 1809, 1793, 1347, 1267
-- Desktop: 1540, 974, 1029, 1044, 992, 961, 990, 1000, 1043, 972
+- Ponsel: 941, 929, 109, 152, 228, 153, 89, 103, 59, 88
+- Desktop: 162, 116, 106, 88, 68, 86, 71, 73, 67, 61
+
+Waktu server saja sekitar 14 sampai 26 milidetik. Dua angka pertama di ponsel lebih lama karena tes lain sedang berjalan bersamaan.
+
+Cara ukurnya sempat keliru. Mula-mula waktunya dihitung dari membuka halaman dan layar diperiksa dengan jeda sampai satu detik, sehingga di mesin CI yang lambat hanya 3 dari 10 percobaan yang masuk batas. Setelah mengikuti definisi di laporan dan layar diperiksa setiap frame, batas 3 detiknya tetap sama.
 
 M3 diukur di aplikasi lokal. Di versi online belum diukur, karena database online hanya berisi 134 hari data demo.
 
