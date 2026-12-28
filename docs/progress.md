@@ -7,8 +7,8 @@ Terakhir diperbarui: 28 Desember 2026.
 | 1. Fondasi dan kerangka | Selesai, PR #2 digabung 28 Desember 2026 |
 | 2. Rumus dan tanggal | Selesai, PR #3 digabung 28 Desember 2026 |
 | 3. Database dan layanan | Selesai, PR #4 digabung 28 Desember 2026 |
-| 4. Akun, cabang, dan versi online pertama | Kode selesai, menunggu PR digabung. Pemasangan online tertunda, lihat "Tertunda" |
-| 5. Data menu | Belum dimulai |
+| 4. Akun, cabang, dan versi online pertama | Selesai, PR #5 digabung 28 Desember 2026. Satu pemeriksaan tersisa, lihat "Tertunda" |
+| 5. Data menu | Selesai dikerjakan, menunggu PR digabung |
 | 6. Catat Harian | Belum dimulai |
 | 7. Beranda, rekap, dan CSV | Belum dimulai |
 | 8. Analisis dan Tutorial | Belum dimulai |
@@ -24,14 +24,24 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
 | `pnpm test` | 161 dari 161 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 116 dari 116 lulus, termasuk 18 berkas pembanding aplikasi Java |
-| `pnpm test:e2e` | 62 dari 62 lulus (31 kasus pada 390 dan 1280 piksel) |
-| Halaman Masuk, Cabang, dan Admin dibanding acuan | Sama, kecuali batas username dan kata sandi yang disengaja (PRD bagian 3) |
-| Hasil build dijalankan Node tanpa Vite, dengan aturan `vercel.json` | Masuk dan membaca cabang berhasil |
+| `pnpm test:integration` | 127 dari 127 lulus, termasuk 18 berkas pembanding aplikasi Java |
+| `pnpm test:e2e` | 70 dari 70 lulus (35 kasus pada 390 dan 1280 piksel) |
+| Halaman Masuk, Menu, Kategori, Cabang, dan Admin dibanding acuan | Sama, kecuali batas username dan kata sandi yang disengaja (PRD bagian 3) |
+
+Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Milestone 4:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Halaman pada 390 dan 1280 piksel | Terbuka tanpa kesalahan JavaScript |
+| Database Neon | 17 tabel, 134 hari data demo, untung bersih 12.882.500, dua akun |
+| API tanpa sesi, pendaftaran, dan permintaan dari situs lain | Ditolak |
+| Masuk dengan akun yang tidak ada | Ditolak dengan pesan yang benar |
+| Masuk dengan akun demo | **Belum dicoba** |
 
 | Kasus uji | Hasil lewat aplikasi lokal |
 |---|---|
 | U-01 | Lulus |
+| U-02 | Lulus |
 | U-14 | Lulus. Rute `/api/harian` belum ada, jadi diulang pada Milestone 6 |
 | U-19 bagian cabang | Lulus |
 | U-20 | Lulus |
@@ -39,6 +49,12 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 U-04 sampai U-10, U-15, U-16, U-18, U-19 bagian catatan, dan U-21 baru diuji pada tingkat layanan. Kasus lain belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
 
 Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 5
+
+- **Kode menu otomatis** melanjutkan nomor terbesar dari kode berbentuk `MN-` dan angka. Kode buatan sendiri seperti `ES-001` tidak ikut dihitung.
+- **Penulisan kategori pada menu** selalu disamakan dengan yang tersimpan, walau dikirim dengan huruf besar yang berbeda.
+- **Mengubah huruf besar dan kecil** pada nama menu atau kategori yang sama tetap boleh.
 
 ## Keputusan pada Milestone 4
 
@@ -84,11 +100,13 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 ## Tertunda
 
-- **Versi online.** Akun Neon dan Vercel serta variabelnya diisi pemilik repo dengan mengikuti [panduan-deploy.md](panduan-deploy.md). Setelah itu, periksa bahwa alamat produksi bisa dipakai masuk. Ini syarat terakhir Milestone 4.
+- **Masuk dengan akun demo di versi online.** Kata sandinya hanya diketahui pemilik repo, jadi perlu dicoba olehnya: masuk sebagai `admin`, tutup peramban, lalu buka lagi. Di aplikasi lokal dan CI hal ini sudah lulus.
 
 ## Langkah berikutnya
 
-Milestone 5 setelah PR Milestone 4 digabung: halaman Menu dan Kategori beserta rutenya. Yang perlu diingat:
+Milestone 6 setelah PR Milestone 5 digabung: halaman Catat Harian. Yang perlu diingat:
 
-- Rute baru ditulis di `server/app.ts` di bawah `periksaSesi`. Tes "setiap rute yang terdaftar menolak" memeriksanya otomatis.
-- Pakai `useData` untuk mengambil data, `Modal` untuk formulir, dan `skemaMenu` serta `skemaKategori` untuk isian.
+- Layanannya sudah ada di `server/layanan/catatan.ts`. Yang kurang adalah rute `/api/harian` dan layarnya.
+- Rute memakai `skemaCatatan(hariIni())` dan `cabangAktif(db, c.req.header('X-Cabang'))`.
+- Pratinjau di layar memakai `jumlahMenu` dan `ringkasanHari` dari `shared/domain/hitung.ts`.
+- U-14 diulang setelah rute `/api/harian` ada.
