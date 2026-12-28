@@ -77,6 +77,16 @@ export function tanggalHari(tanggal: string): string {
   return `${namaHari(tanggal)}, ${Number(tanggal.slice(8))} ${namaBulan(tanggal)} ${tanggal.slice(0, 4)}`;
 }
 
+/** "2026-12-28" menjadi "28 Desember 2026". */
+export function tanggalPanjang(tanggal: string): string {
+  return tanggalHari(tanggal).replace(/^\S+ /, '');
+}
+
+/** Waktu di Jakarta, misalnya "28 Desember 2026 pukul 14.05 WIB". */
+export function waktuJakarta(jam: Date): string {
+  return `${tanggalPanjang(hariIni(jam))} pukul ${keJakarta(jam).toISOString().slice(11, 16).replace(':', '.')} WIB`;
+}
+
 export function salam(jam: Date = new Date()): string {
   const pukul = keJakarta(jam).getUTCHours();
   if (pukul < 11) return 'Selamat pagi';

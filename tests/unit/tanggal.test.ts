@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  akhirBulan, awalMinggu, hariIni, salam, tambahHari, tanggalHari, tanggalSah,
+  akhirBulan, awalMinggu, hariIni, salam, tambahHari, tanggalHari, tanggalSah, tanggalPanjang, waktuJakarta,
 } from '../../shared/domain/tanggal';
 
 describe('hariIni', () => {
@@ -81,4 +81,10 @@ describe('salam', () => {
   ])('pukul %s WIB: %s', (pukul, teks) => {
     expect(salam(new Date(`2026-12-28T${pukul}:00+07:00`))).toBe(teks);
   });
+});
+
+it('tanggal panjang dan waktu Jakarta untuk kepala berkas CSV', () => {
+  expect(tanggalPanjang('2026-12-28')).toBe('28 Desember 2026');
+  // Pukul 18.05 UTC sudah masuk tanggal berikutnya di Jakarta.
+  expect(waktuJakarta(new Date('2026-12-31T18:05:00Z'))).toBe('1 Januari 2027 pukul 01.05 WIB');
 });

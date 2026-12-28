@@ -56,59 +56,62 @@ export function analisisTahun(db: Database, cabang: Cabang, tahun: number, hariI
 
 /** `bulan` berbentuk "2026-11". */
 export function analisisBulan(db: Database, cabang: Cabang, bulan: string): Promise<AnalisisBulan> {
+  return bacaSerentak(db, (tx) => susunAnalisisBulan(tx, cabang, bulan));
+}
+
+/** Harus dipanggil di dalam `bacaSerentak`. */
+export async function susunAnalisisBulan(tx: Database, cabang: Cabang, bulan: string): Promise<AnalisisBulan> {
   const { kodeCabang } = cabang;
   const dari = `${bulan}-01`;
   const sampai = akhirBulan(dari);
   const sebulan: Rentang = { kodeCabang, dari, sampai };
   const akhirLalu = tambahHari(dari, -1);
-  return bacaSerentak(db, async (tx) => {
-    const batas = await batasCatatan(tx, kodeCabang);
-    const harian = await ringkasanPerTanggal(tx, sebulan);
-    const bulanLalu = await ringkasanPerTanggal(tx, { kodeCabang, dari: awalBulan(akhirLalu), sampai: akhirLalu });
-    const perMenu = await hasilPerMenu(tx, sebulan);
-    const menu = perMenu.map(({ kodeMenu, namaMenu, gambar }) => ({ kodeMenu, namaMenu, gambar }));
-    const laku = new Map((await lakuPerTanggal(tx, sebulan)).map((l) => [`${l.tanggal} ${l.kodeMenu}`, l.laku]));
+  const batas = await batasCatatan(tx, kodeCabang);
+  const harian = await ringkasanPerTanggal(tx, sebulan);
+  const bulanLalu = await ringkasanPerTanggal(tx, { kodeCabang, dari: awalBulan(akhirLalu), sampai: akhirLalu });
+  const perMenu = await hasilPerMenu(tx, sebulan);
+  const menu = perMenu.map(({ kodeMenu, namaMenu, gambar }) => ({ kodeMenu, namaMenu, gambar }));
+  const laku = new Map((await lakuPerTanggal(tx, sebulan)).map((l) => [`${l.tanggal} ${l.kodeMenu}`, l.laku]));
 
-    const hari: HariAnalisis[] = pecahPeriode('harian', dari, sampai).map(({ label, mulai: tanggal }) => ({
-      tanggal,
-      tanggalKe: Number(tanggal.slice(8)),
-      hari: namaHari(tanggal),
-      label,
-      status: statusHari(tanggal, harian.has(tanggal), batas.pertama, batas.terakhir),
-      laku: menu.map((m) => laku.get(`${tanggal} ${m.kodeMenu}`) ?? 0),
-      ringkasan: harian.get(tanggal) ?? jumlahkan([]),
-    }));
-    const jualan = hari.filter((h) => h.status === 'JUALAN');
-    const total = jumlahkan(harian.values());
+  const hari: HariAnalisis[] = pecahPeriode('harian', dari, sampai).map(({ label, mulai: tanggal }) => ({
+    tanggal,
+    tanggalKe: Number(tanggal.slice(8)),
+    hari: namaHari(tanggal),
+    label,
+    status: statusHari(tanggal, harian.has(tanggal), batas.pertama, batas.terakhir),
+    laku: menu.map((m) => laku.get(`${tanggal} ${m.kodeMenu}`) ?? 0),
+    ringkasan: harian.get(tanggal) ?? jumlahkan([]),
+  }));
+  const jualan = hari.filter((h) => h.status === 'JUALAN');
+  const total = jumlahkan(harian.values());
 
-    return {
-      bulan,
-      label: labelPeriode('bulanan', dari),
-      cabang,
-      dari,
-      sampai,
-      menu,
-      hari,
-      total,
-      hariJualan: jualan.length,
-      hariLibur: hari.filter((h) => h.status === 'LIBUR').length,
-      rataRataUntung: bagiBulat(total.untungBersih, jualan.length),
-      hariTerbaik: ujung(jualan, (a, b) => a > b),
-      hariTerendah: ujung(jualan, (a, b) => a < b),
-      polaHari: NAMA_HARI.map((nama) => {
-        const jumlah = jumlahkan(jualan.filter((h) => h.hari === nama).map((h) => h.ringkasan));
-        return {
-          hari: nama,
-          jumlahHari: jumlah.hariDicatat,
-          rataRataUntung: bagiBulat(jumlah.untungBersih, jumlah.hariDicatat),
-          rataRataLaku: bagiBulat(jumlah.laku, jumlah.hariDicatat),
-        };
-      }),
-      perMenu: statistikMenu(perMenu, jualan.length),
-      bulanLalu: jumlahkan(bulanLalu.values()),
-      rincianPengeluaran: await rincianPengeluaran(tx, sebulan),
-    };
-  });
+  return {
+    bulan,
+    label: labelPeriode('bulanan', dari),
+    cabang,
+    dari,
+    sampai,
+    menu,
+    hari,
+    total,
+    hariJualan: jualan.length,
+    hariLibur: hari.filter((h) => h.status === 'LIBUR').length,
+    rataRataUntung: bagiBulat(total.untungBersih, jualan.length),
+    hariTerbaik: ujung(jualan, (a, b) => a > b),
+    hariTerendah: ujung(jualan, (a, b) => a < b),
+    polaHari: NAMA_HARI.map((nama) => {
+      const jumlah = jumlahkan(jualan.filter((h) => h.hari === nama).map((h) => h.ringkasan));
+      return {
+        hari: nama,
+        jumlahHari: jumlah.hariDicatat,
+        rataRataUntung: bagiBulat(jumlah.untungBersih, jumlah.hariDicatat),
+        rataRataLaku: bagiBulat(jumlah.laku, jumlah.hariDicatat),
+      };
+    }),
+    perMenu: statistikMenu(perMenu, jualan.length),
+    bulanLalu: jumlahkan(bulanLalu.values()),
+    rincianPengeluaran: await rincianPengeluaran(tx, sebulan),
+  };
 }
 
 /** Dari menu yang paling laku. Bila sama banyak, urutannya mengikuti daftar menu. */

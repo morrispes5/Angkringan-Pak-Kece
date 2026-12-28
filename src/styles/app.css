@@ -597,6 +597,8 @@ a.stat:hover { border-color: var(--accent-garis-3); }
 .keluar-ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .keluar-ringkas > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .keluar-ringkas strong { font-size: 1.15rem; }
+/* Tailwind mengecilkan <small> menjadi 80%. Acuan memakai ukuran bawaan peramban. */
+.keluar-ringkas small { font-size: smaller; }
 
 /* ---------- Tambahan: fokus papan ketik, header ponsel, dan target sentuh 44 piksel ---------- */
 .input::placeholder { color: var(--contoh-isian); opacity: 1; }

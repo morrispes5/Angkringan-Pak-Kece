@@ -11,3 +11,4 @@ Satu baris per sesi. Kolom terakhir diisi anggota tim setelah memeriksa hasilnya
 | 28 Desember 2026 | Claude Code | Milestone 5: halaman Menu dan Kategori beserta rute dan larangan hapusnya, serta pemeriksaan versi online | Seluruh kode di PR Milestone 5 | menunggu |
 | 28 Desember 2026 | Claude Code | Milestone 6: halaman Catat Harian, rute `/api/harian`, penjaga isian, kirim ulang, dan penanganan bentrok | Seluruh kode di PR Milestone 6 | menunggu |
 | 28 Desember 2026 | Claude Code | Milestone 7: Beranda dengan grafik tujuh hari, Rekap empat periode, dan unduhan CSV | Seluruh kode di PR Milestone 7 | menunggu |
+| 28 Desember 2026 | Claude Code | Milestone 8: halaman Analisis dan Tutorial, CSV bulanan, serta perombakan isi CSV supaya setiap angka jelas asalnya | Seluruh kode di PR Milestone 8 | menunggu |

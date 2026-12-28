@@ -1,13 +1,6 @@
-// Berkas CSV yang dibuka di Excel (PRD bagian 8, "Berkas CSV").
-import type { Ringkasan } from '../../shared/domain/hitung.js';
-import type { Rekap } from '../../shared/kontrak/jawaban.js';
+// Menulis baris menjadi CSV yang dibuka di Excel. Isi berkasnya disusun di unduhan.ts.
 
-export interface BerkasCsv {
-  nama: string;
-  isi: string;
-}
-
-type Sel = string | number | null;
+export type Sel = string | number | null;
 
 /** null menjadi sel kosong, berbeda dari 0. */
 export function tulisCsv(baris: Sel[][]): string {
@@ -15,36 +8,15 @@ export function tulisCsv(baris: Sel[][]): string {
   return `\uFEFFsep=;\r\n${baris.map((sel) => sel.map(tulisSel).join(';')).join('\r\n')}\r\n`;
 }
 
+/** Tanda baca panjang diganti yang biasa, karena Excel dapat salah membacanya. */
+const TANDA_BIASA: Record<string, string> = { '–': '-', '—': '-', '−': '-', '×': 'x', '‘': "'", '’': "'", '“': '"', '”': '"' };
+
 function tulisSel(nilai: Sel): string {
   if (nilai === null) return '';
   if (typeof nilai === 'number') return String(nilai);
-  // Teks yang diawali tanda ini bisa dijalankan Excel sebagai rumus. Tanda kutip tunggal membuatnya tetap teks.
-  const aman = /^[=+\-@\t\r]/.test(nilai) ? `'${nilai}` : nilai;
+  const biasa = nilai.replace(/[–—−×‘’“”]/g, (tanda) => TANDA_BIASA[tanda] ?? tanda);
+  // Teks yang diawali tanda ini bisa dijalankan Excel sebagai rumus, dan teks seperti "10-12" diubahnya menjadi tanggal.
+  // Tanda kutip tunggal di depan membuatnya tetap teks.
+  const aman = /^[=+\-@\t\r]/.test(biasa) || /^\d[\d\s./:,-]*$/.test(biasa) ? `'${biasa}` : biasa;
   return /[";\r\n]/.test(aman) ? `"${aman.replaceAll('"', '""')}"` : aman;
-}
-
-/** Excel dapat salah membaca tanda pisah panjang, jadi diganti tanda hubung biasa. */
-export const tandaBiasa = (label: string) => label.replaceAll('–', '-');
-
-const KOLOM_REKAP = [
-  'Periode', 'Mulai', 'Akhir', 'Hari dicatat', 'Bawa', 'Laku', 'Sisa', 'Omzet', 'Setor ke pusat', 'Untung barang',
-  'Uang QRIS', 'Uang tunai', 'Uang masuk', 'Selisih kas', 'Upah', 'Pengeluaran lain', 'Untung bersih',
-];
-
-function selRekap(label: string, mulai: string, akhir: string, r: Ringkasan): Sel[] {
-  return [
-    label, mulai, akhir, r.hariDicatat, r.bawa, r.laku, r.sisa, r.omzet, r.setor, r.untungBarang,
-    r.uangQris, r.uangTunai, r.uangMasuk, r.selisihKas, r.upah, r.pengeluaranLain, r.untungBersih,
-  ];
-}
-
-export function csvRekap({ periode, dari, sampai, cabang, baris, total }: Rekap): BerkasCsv {
-  return {
-    nama: `rekap-${periode}-${cabang.kodeCabang.toLowerCase()}-${dari}_sd_${sampai}.csv`,
-    isi: tulisCsv([
-      KOLOM_REKAP,
-      ...baris.map((b) => selRekap(tandaBiasa(b.label), b.mulai, b.akhir, b.ringkasan)),
-      selRekap('TOTAL', dari, sampai, total),
-    ]),
-  };
 }

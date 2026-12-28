@@ -35,7 +35,8 @@ Hanya butir di tabel ini yang boleh berbeda dari acuan.
 | Bagian | Acuan | Aplikasi baru | Alasan |
 |---|---|---|---|
 | Stack | Java dan MySQL | React dan Neon PostgreSQL | Keputusan tim |
-| Unduhan | Excel (.xlsx) | CSV. Tombol dan teks Tutorial ikut berubah menjadi "Unduh CSV" | Kebutuhan pengelola dan KF-09 |
+| Unduhan | Excel (.xlsx) | CSV. Tombol dan teks Tutorial ikut berubah menjadi "Unduh CSV". Setiap angka di berkas disertai asalnya, tanda, dan pemeriksaan | Kebutuhan pengelola, KF-09, dan permintaan pemilik repo |
+| Teks Tutorial | Satu pengeluaran lain, sisa boleh kosong | Menyebut "Tambah pengeluaran", sisa diisi 0 bila habis, dan isi berkas CSV | Mengikuti perbedaan lain di tabel ini |
 | Masuk | Sesi 8 jam | Tetap masuk di perangkat yang sama | Permintaan pemilik repo |
 | Pengeluaran lain | Satu baris per hari | Beberapa baris, masing-masing punya keterangan dan nominal | KF-04 |
 | QRIS dan tunai kosong | Disimpan sebagai 0 | Disimpan kosong dengan status "Belum diperiksa" | KF-06 |
@@ -275,11 +276,20 @@ Kesalahan berbentuk `{ "pesan": "...", "kesalahan": { "namaKolom": "..." } }`. K
 
 - Baris pertama `sep=;`, pemisah titik koma, akhir baris CRLF, dan UTF-8 dengan BOM.
 - Isi label memakai tanda hubung biasa, misalnya `23-29 Nov 2026`, karena Excel dapat salah membaca tanda pisah panjang.
-- Angka tanpa titik ribuan dan tanpa "Rp". Baris terakhir TOTAL.
-- Kolom rekap: Periode, Mulai, Akhir, Hari dicatat, Bawa, Laku, Sisa, Omzet, Setor ke pusat, Untung barang, Uang QRIS, Uang tunai, Uang masuk, Selisih kas, Upah, Pengeluaran lain, Untung bersih.
-- Kolom analisis bulan: Tanggal, Hari, Status, jumlah laku tiap menu, Total laku, Omzet, Upah, Pengeluaran lain, Keterangan, Untung bersih.
+- Angka tanpa titik ribuan dan tanpa "Rp". Nilainya angka jadi, bukan rumus Excel, supaya sama di semua aplikasi.
+- Setiap angka harus jelas asalnya. Berkas rekap dan analisis bulan memakai susunan yang sama:
+  - Kepala: judul, cabang, periode, sumber, waktu dibuat, satuan, dan hasil pemeriksaan.
+  - A. Hasil akhir: omzet sampai untung bersih, dengan cara menghitungnya di dalam kurung. Rekap ditambah cek uang, analisis ditambah ringkasan bulan.
+  - B. Rincian per periode atau per tanggal, dengan baris "Cara hitung" di atas judul kolom, baris terakhir TOTAL, serta kolom Tanda dan Keterangan.
+  - C. Asal omzet dan setoran per menu, memakai harga saat dicatat. Menu yang harganya pernah berubah ditulis sekali untuk tiap harga, sehingga laku dikali harga selalu tepat.
+  - D. Asal upah dan pengeluaran lain. Pengeluaran lain ditulis satu per satu beserta tanggalnya.
+  - E. Pemeriksaan: setiap total dihitung ulang dari bagian lain, lalu ditulis COCOK atau TIDAK COCOK.
+  - F. Arti tanda yang muncul di berkas itu.
+- Kolom rekap: periode, Hari dicatat, Bawa, Sisa, Laku, Omzet, Setor ke pusat, Untung barang, Upah, Pengeluaran lain, Untung bersih, Uang QRIS, Uang tunai, Uang masuk, Selisih kas, Tanda, Keterangan.
+- Kolom analisis bulan: Tanggal, Status, jumlah laku tiap menu, Total laku, Omzet, Setor ke pusat, Untung barang, Upah, Pengeluaran lain, Untung bersih, Tanda, Keterangan. Hari libur dikosongkan, bukan 0.
+- CSV tidak bisa menyimpan warna, huruf tebal, atau lebar kolom. Penjelasan panjang ditaruh di kolom pertama dan terakhir supaya kolom angka tetap sempit.
 - Nama berkas: `rekap-mingguan-arp-2026-11-01_sd_2026-11-30.csv` dan `analisis-arp-2026-11.csv`.
-- Teks yang diawali `=`, `+`, `-`, atau `@` diberi tanda kutip tunggal di depan supaya tidak dijalankan sebagai rumus. Angka negatif tetap angka.
+- Teks yang diawali `=`, `+`, `-`, atau `@` diberi tanda kutip tunggal di depan supaya tidak dijalankan sebagai rumus. Begitu juga teks seperti `10-12`, supaya tidak diubah menjadi tanggal. Angka negatif tetap angka.
 
 ### Data demo
 

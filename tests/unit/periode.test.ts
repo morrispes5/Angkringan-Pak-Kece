@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { jumlahkan, ringkasanHari } from '../../shared/domain/hitung';
-import { labelPeriode, pecahPeriode, rekapPeriode, statusHari } from '../../shared/domain/periode';
+import {
+  labelPeriode, pecahPeriode, rekapPeriode, statusHari, periodeUtuh,
+} from '../../shared/domain/periode';
 
 /** Hari dengan laba tertentu. Hanya labanya yang penting di sini. */
 const laba = (omzet: number) => ringkasanHari({
@@ -93,4 +95,13 @@ describe('statusHari', () => {
   it('tanpa catatan sama sekali semuanya NANTI', () => {
     expect(statusHari('2026-11-25', false, null, null)).toBe('NANTI');
   });
+});
+
+it('mengenali periode yang terpotong', () => {
+  expect(periodeUtuh('mingguan', '2026-11-02', '2026-11-08')).toBe(true);
+  expect(periodeUtuh('mingguan', '2026-11-01', '2026-11-01')).toBe(false);
+  expect(periodeUtuh('mingguan', '2026-11-30', '2026-11-30')).toBe(false);
+  expect(periodeUtuh('bulanan', '2026-02-01', '2026-02-28')).toBe(true);
+  expect(periodeUtuh('bulanan', '2026-02-02', '2026-02-28')).toBe(false);
+  expect(periodeUtuh('harian', '2026-11-01', '2026-11-01')).toBe(true);
 });

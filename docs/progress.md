@@ -10,8 +10,8 @@ Terakhir diperbarui: 28 Desember 2026.
 | 4. Akun, cabang, dan versi online pertama | Selesai, PR #5 digabung 28 Desember 2026 |
 | 5. Data menu | Selesai, PR #6 digabung 28 Desember 2026 |
 | 6. Catat Harian | Selesai, PR #7 digabung 28 Desember 2026 |
-| 7. Beranda, rekap, dan CSV | Selesai dikerjakan, menunggu PR digabung. Membuka CSV di Excel menunggu pemilik repo |
-| 8. Analisis dan Tutorial | Belum dimulai |
+| 7. Beranda, rekap, dan CSV | Selesai, PR #8 digabung 28 Desember 2026. Membuka CSV di Excel menunggu pemilik repo |
+| 8. Analisis dan Tutorial | Selesai dikerjakan, menunggu PR digabung |
 | 9. Uji menyeluruh | Belum dimulai |
 | 10. Uji pengelola, rilis, dan bahan laporan | Belum dimulai |
 
@@ -22,11 +22,11 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | Pemeriksaan | Hasil |
 |---|---|
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
-| `pnpm test` | 182 dari 182 lulus |
+| `pnpm test` | 185 dari 185 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 137 dari 137 lulus, termasuk 18 berkas pembanding aplikasi Java |
-| `pnpm test:e2e` | 124 dari 124 lulus (62 kasus pada 390 dan 1280 piksel) |
-| Halaman Masuk, Beranda, Catat Harian, Rekap, Menu, Kategori, Cabang, dan Admin dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
+| `pnpm test:integration` | 156 dari 156 lulus, termasuk 18 berkas pembanding aplikasi Java dan isi CSV terhadap 9 di antaranya |
+| `pnpm test:e2e` | 136 dari 136 lulus (68 kasus pada 390 dan 1280 piksel) |
+| Semua halaman dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
 
 Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Milestone 4:
 
@@ -46,13 +46,23 @@ Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Mil
 | U-14 | Lulus, diulang setelah rute `/api/harian` ada |
 | U-15 | Lulus. Lima tanggal, masing-masing satu catatan utuh |
 | U-16 | Lulus |
-| U-17 | Sebagian. Keempat berkas berisi angka yang sama dengan layar dan terbuka rapi di LibreOffice. **Belum dibuka di Microsoft Excel** |
+| U-17 | Sebagian. Keempat berkas berisi angka yang sama dengan layar dan dengan aplikasi Java, dan terbuka rapi di LibreOffice. **Belum dibuka di Microsoft Excel** |
 | U-18 | Lulus |
 | U-19, U-20 | Lulus |
+| U-21 | Lulus. Catatannya disimpan lewat layanan dengan jam tes 4 Januari 2027, karena tanggalnya belum terjadi |
 
-U-21 baru diuji pada tingkat layanan. U-12 dan U-13 belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
+U-12 dan U-13 belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
 
 Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 8
+
+- **Isi CSV dirombak atas permintaan pemilik repo:** setiap angka harus jelas asalnya dan ditandai. Susunannya ada di PRD bagian 8.
+- **Harga per menu di CSV memakai harga saat dicatat.** Tabel "Per menu" di layar memakai harga sekarang seperti acuan, sehingga laku dikali harga bisa berbeda dari omzet bila harganya pernah berubah.
+- **Nilai di CSV bukan rumus Excel.** Rumus bisa tampil kosong atau tidak dihitung di Google Sheets, ponsel, dan mode aman Excel.
+- **Pemeriksaan yang tidak cocok tetap diunduh, tetapi ditandai** di kepala berkas dan di bagian E, serta dicatat di log server.
+- **Pilihan tahun dan bulan disimpan di alamat** (`?tahun=` atau `?bulan=`), jadi tetap sama setelah dimuat ulang.
+- **Tanggal di tabel harian berupa tautan** supaya bisa dibuka dengan papan ketik. Menekan seluruh baris tetap bisa.
 
 ## Keputusan pada Milestone 7
 
@@ -131,8 +141,8 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 ## Langkah berikutnya
 
-Milestone 8 setelah PR Milestone 7 digabung: Analisis, CSV bulanan, dan Tutorial. Yang perlu diingat:
+Milestone 9 setelah PR Milestone 8 digabung: uji menyeluruh. Yang perlu diingat:
 
-- Layanannya sudah ada di `server/layanan/analisis.ts`. Yang kurang adalah rute, CSV, dan layarnya.
-- `Grafik`, `TombolUnduh`, `tulisCsv`, dan `kirimCsv` sudah siap dipakai ulang.
-- Teks Tutorial yang menyebut Excel ikut berubah menjadi "Unduh CSV" (PRD bagian 3).
+- `docs/tests/hasil-uji.md` belum ada. Isinya hasil U-01 sampai U-21 dari pengujian sungguhan.
+- U-13 (rekap 365 hari sepuluh kali) perlu dijalankan juga di versi online.
+- U-12 hanya boleh diisi dari pengujian dengan pengelola sungguhan (Milestone 10).
