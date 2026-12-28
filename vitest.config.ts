@@ -12,7 +12,14 @@ export default mergeConfig(
         },
         {
           extends: true,
-          test: { name: 'integrasi', include: ['tests/integrasi/**/*.test.ts'], environment: 'node', fileParallelism: false },
+          test: {
+            name: 'integrasi',
+            include: ['tests/integrasi/**/*.test.ts'],
+            environment: 'node',
+            globalSetup: 'tests/integrasi/siapkan.ts',
+            // Semua berkas memakai database yang sama.
+            fileParallelism: false,
+          },
         },
       ],
     },

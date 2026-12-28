@@ -1,0 +1,14 @@
+[
+ {
+  "username": "admin",
+  "namaLengkap": "Admin Demo",
+  "dibuatPada": "2026-12-28T02:33:30",
+  "jumlahCatatan": 78
+ },
+ {
+  "username": "pengelola",
+  "namaLengkap": "Pengelola Demo",
+  "dibuatPada": "2026-12-28T02:33:30",
+  "jumlahCatatan": 56
+ }
+]

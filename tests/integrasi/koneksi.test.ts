@@ -1,17 +1,7 @@
-import type { Pool } from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buatKolam } from '../../server/db/koneksi';
-import { alamatDatabaseUji } from './alamat';
-
-let kolam: Pool;
-
-beforeAll(() => {
-  kolam = buatKolam(alamatDatabaseUji());
-});
-
-afterAll(async () => {
-  await kolam.end();
-});
+import { describe, expect, it } from 'vitest';
+import { bacaSerentak } from '../../server/db/koneksi';
+import { penjualan } from '../../server/db/skema';
+import { contoh, db, isiDataDasar, kolam, simpan } from './alat';
 
 describe('sambungan PostgreSQL', () => {
   it('tersambung ke PostgreSQL 16 atau lebih baru', async () => {
@@ -30,5 +20,15 @@ describe('sambungan PostgreSQL', () => {
     } finally {
       klien.release();
     }
+  });
+
+  it('bacaan serentak tidak terpengaruh simpanan yang masuk di tengahnya', async () => {
+    await isiDataDasar();
+    await bacaSerentak(db, async (tx) => {
+      expect(await tx.$count(penjualan)).toBe(0);
+      await simpan(contoh('2026-12-29'));
+      expect(await tx.$count(penjualan)).toBe(0);
+    });
+    expect(await db.$count(penjualan)).toBe(1);
   });
 });

@@ -46,6 +46,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm driver:rumus
+      - name: Migrasi sesuai dengan skema
+        run: pnpm db:buat-migrasi && test -z "$(git status --porcelain drizzle)"
       - run: pnpm test:integration
       - run: pnpm build
 

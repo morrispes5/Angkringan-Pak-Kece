@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798428219094,
+      "tag": "0000_tabel_usaha",
+      "breakpoints": true
+    }
+  ]
+}

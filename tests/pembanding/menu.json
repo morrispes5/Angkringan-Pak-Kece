@@ -1,0 +1,72 @@
+[
+ {
+  "kodeMenu": "MN-001",
+  "namaKategori": "Nasi",
+  "namaMenu": "Nasi",
+  "hargaBeli": 3000,
+  "hargaJual": 4000,
+  "untungPerPorsi": 1000,
+  "gambar": "nasi",
+  "pernahDijual": true
+ },
+ {
+  "kodeMenu": "MN-002",
+  "namaKategori": "Sate & Lauk",
+  "namaMenu": "Sate",
+  "hargaBeli": 2000,
+  "hargaJual": 3000,
+  "untungPerPorsi": 1000,
+  "gambar": "sate",
+  "pernahDijual": true
+ },
+ {
+  "kodeMenu": "MN-003",
+  "namaKategori": "Sate & Lauk",
+  "namaMenu": "Bacem",
+  "hargaBeli": 1500,
+  "hargaJual": 2000,
+  "untungPerPorsi": 500,
+  "gambar": "bacem",
+  "pernahDijual": true
+ },
+ {
+  "kodeMenu": "MN-004",
+  "namaKategori": "Gorengan & Lainnya",
+  "namaMenu": "Gorengan",
+  "hargaBeli": 1000,
+  "hargaJual": 2000,
+  "untungPerPorsi": 1000,
+  "gambar": "gorengan",
+  "pernahDijual": true
+ },
+ {
+  "kodeMenu": "MN-005",
+  "namaKategori": "Sate & Lauk",
+  "namaMenu": "Kepala",
+  "hargaBeli": 3000,
+  "hargaJual": 4000,
+  "untungPerPorsi": 1000,
+  "gambar": "kepala",
+  "pernahDijual": true
+ },
+ {
+  "kodeMenu": "MN-006",
+  "namaKategori": "Sate & Lauk",
+  "namaMenu": "Sosis Solo",
+  "hargaBeli": 3000,
+  "hargaJual": 4000,
+  "untungPerPorsi": 1000,
+  "gambar": "sosis",
+  "pernahDijual": true
+ },
+ {
+  "kodeMenu": "MN-007",
+  "namaKategori": "Gorengan & Lainnya",
+  "namaMenu": "Mie, Daun, Botok",
+  "hargaBeli": 1500,
+  "hargaJual": 2000,
+  "untungPerPorsi": 500,
+  "gambar": "mie",
+  "pernahDijual": true
+ }
+]

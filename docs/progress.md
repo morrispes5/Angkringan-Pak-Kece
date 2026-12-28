@@ -5,8 +5,8 @@ Terakhir diperbarui: 28 Desember 2026.
 | Milestone | Status |
 |---|---|
 | 1. Fondasi dan kerangka | Selesai, PR #2 digabung 28 Desember 2026 |
-| 2. Rumus dan tanggal | Selesai dikerjakan, menunggu PR digabung |
-| 3. Database dan layanan | Belum dimulai |
+| 2. Rumus dan tanggal | Selesai, PR #3 digabung 28 Desember 2026 |
+| 3. Database dan layanan | Selesai dikerjakan, menunggu PR digabung |
 | 4. Akun, cabang, dan versi online pertama | Belum dimulai |
 | 5. Data menu | Belum dimulai |
 | 6. Catat Harian | Belum dimulai |
@@ -24,16 +24,26 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
 | `pnpm test` | 156 dari 156 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 2 dari 2 lulus |
+| `pnpm test:integration` | 68 dari 68 lulus |
 | `pnpm test:e2e` | 44 dari 44 lulus (22 kasus pada 390 dan 1280 piksel) |
-| Rumus dibanding `referensi/pembanding/` | 840 nilai dari 134 hari jualan sama semua |
-| Tes tanggal dan periode pada zona UTC, Los Angeles, dan Kiritimati | 52 dari 52 lulus di setiap zona |
+| 18 berkas `tests/pembanding/` (jawaban API aplikasi Java) | Semua cocok |
+| Data demo dibanding tabel PRD bagian 8 | 134 hari jualan, 19 libur, untung bersih 12.882.500 |
 
-Pembanding dijalankan dengan skrip sementara. Tes pembanding yang menetap di repo dibuat pada Milestone 3, karena di sana hasilnya datang dari database.
+Tes integrasi menghapus isi database uji lalu menjalankan semua migrasi dari awal. Kegagalan di tengah penyimpanan diuji dengan pemicu database yang sengaja gagal saat menulis tabel terakhir. Simpanan bersamaan diuji dengan lima simpanan sekaligus.
 
-Contoh 28.000 dan 26.000, sepuluh nilai U-11, U-16, U-09, U-10, dan penolakan U-03 baru diuji pada tingkat rumus dan skema. U-01 sampai U-21 lewat aplikasi belum dijalankan karena layarnya belum ada.
+U-04 sampai U-10, U-15, U-16, U-18, U-19, dan U-21 baru diuji pada tingkat layanan. U-01 sampai U-21 lewat aplikasi belum dijalankan karena layarnya belum ada.
 
-Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`. Milestone 2 tidak mengubah layar.
+Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`. Milestone 2 dan 3 tidak mengubah layar.
+
+## Keputusan pada Milestone 3
+
+- **Rincian penjualan ditulis untuk semua menu yang dibawa**, termasuk yang laku 0, supaya harga jualnya tidak hilang saat dikoreksi.
+- **Kolom `total` dan `subtotal` dari acuan tidak dipakai**, sesuai tabel di PRD bagian 8. Nilainya selalu dihitung dari porsi dan harga.
+- **Kiriman ulang** dikenali dari isi yang sama persis: bawa, sisa, upah, pengeluaran lain beserta urutannya, QRIS, dan tunai. Pencatat tidak ikut dibandingkan.
+- **Koreksi atas catatan yang sudah dihapus perangkat lain ditolak** dengan status 409, sama seperti catatan yang sudah diubah.
+- **Kolom `id_autentikasi` di tabel `admin` belum ada.** Dibuat pada Milestone 4 bersama tabel Better Auth yang dirujuknya.
+- **`collate "C"`** dipakai saat mengurutkan nama dan kode supaya urutannya sama di PostgreSQL lokal dan Neon.
+- **Skrip data demo** menolak bila `IZINKAN_DATA_DEMO` bukan `ya`, atau bila sudah ada cabang, menu, atau catatan dan `--reset` tidak ditulis.
 
 ## Keputusan pada Milestone 2
 
@@ -62,7 +72,8 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 ## Langkah berikutnya
 
-Milestone 3 setelah PR Milestone 2 digabung: skema Drizzle, migrasi, data demo, repositori, layanan, dan tes pembanding. Yang perlu diingat:
+Milestone 4 setelah PR Milestone 3 digabung: Better Auth, halaman masuk, Admin, Cabang, dan versi online pertama. Yang perlu diingat:
 
-- Server memanggil `skemaCatatan(hariIni())`, lalu memeriksa sendiri hal yang memerlukan database: menu ada, harga lama, dan `diubahPada`.
-- Layanan rekap mengisi `dari` dan `sampai` yang kosong, lalu menolak tanggal akhir sebelum tanggal awal dan rentang di atas 10 tahun, seperti `RekapService` acuan.
+- Layanan melempar `GalatLayanan` dengan status dan pesan. `server/app.ts` perlu mengubahnya menjadi jawaban `{ pesan }`, dan pelanggaran kunci dari PostgreSQL menjadi status 409.
+- Pesan kesalahan Drizzle memuat isi kueri dan nilainya. Jangan dicatat mentah di log produksi.
+- Pemilik repo menyiapkan akun Neon dan Vercel. Nama variabelnya ada di PRD bagian 11.
