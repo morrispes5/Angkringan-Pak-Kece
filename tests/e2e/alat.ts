@@ -1,7 +1,12 @@
 // Alat bersama tes layar.
 import { createHash } from 'node:crypto';
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
-import { ALAMAT } from './pengaturan';
+import { buatDatabase, buatKolam } from '../../server/db/koneksi';
+import { cabangAktif } from '../../server/layanan/cabang';
+import { simpanCatatan } from '../../server/layanan/catatan';
+import { hariIni, tambahHari } from '../../shared/domain/tanggal';
+import { skemaCatatan } from '../../shared/kontrak/catatan';
+import { ALAMAT, DATABASE_LAYAR } from './pengaturan';
 
 // Setiap tes memakai cabang sendiri supaya catatannya tidak bercampur dengan tes lain yang berjalan bersamaan.
 export interface Tempat {
@@ -52,4 +57,24 @@ export async function bukaDiCabang(page: Page, { cabang, namaCabang }: Pick<Temp
   await page.addInitScript((kode) => localStorage.setItem('pakkece.cabang', kode), cabang);
   await page.goto(alamat);
   await expect(page.locator('.eyebrow')).toContainText(namaCabang);
+}
+
+/** Mengisi 365 hari berurutan lewat layanan yang sama dengan API. Setiap hari tujuh menu, upah, dan satu pengeluaran lain. */
+export async function isiSetahun({ cabang: kode }: Tempat, mulai: string) {
+  const kolam = buatKolam(DATABASE_LAYAR);
+  try {
+    const db = buatDatabase(kolam);
+    const cabang = await cabangAktif(db, kode);
+    const periksa = skemaCatatan(hariIni());
+    const hari = Array.from({ length: 365 }, (_, i) => tambahHari(mulai, i));
+    while (hari.length > 0) {
+      await Promise.all(hari.splice(0, 5).map((tanggal) => simpanCatatan(db, cabang, periksa.parse({
+        tanggal, diubahPada: null, upahHarian: 50_000, uangQris: 400_000, uangTunai: 200_000,
+        items: Array.from({ length: 7 }, (_, i) => ({ kodeMenu: `MN-00${i + 1}`, bawa: 30, sisa: 5 })),
+        pengeluaranLain: [{ keterangan: 'Beli areng', nominal: 7000 }],
+      }), 'admin')));
+    }
+  } finally {
+    await kolam.end();
+  }
 }

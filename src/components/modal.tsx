@@ -42,6 +42,8 @@ function IsiModal({ onTutup, judul, deskripsi, labelKirim = 'Simpan', bahaya = f
 
   async function kirim(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Lewat portal pun React meneruskan submit ke formulir induknya. Tanpa ini, tombol di modal ikut mengirim formulir di belakangnya.
+    e.stopPropagation();
     const form = e.currentTarget;
     setPesan('');
     setKesalahan({});

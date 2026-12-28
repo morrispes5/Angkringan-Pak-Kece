@@ -231,7 +231,10 @@ describe('akun', () => {
     const { error } = console;
     console.error = () => undefined;
     try {
-      expect((await minta('/admin', { metode: 'POST', isi: BARU, kuki })).status).toBe(500);
+      const gagal = await minta('/admin', { metode: 'POST', isi: BARU, kuki });
+      expect(gagal.status).toBe(500);
+      // Rincian dari database tidak boleh sampai ke pengguna.
+      expect(await gagal.json()).toEqual({ pesan: 'Terjadi kesalahan pada server. Silakan coba lagi.' });
       expect((await minta('/admin/pengelola', { metode: 'DELETE', kuki })).status).toBe(500);
     } finally {
       console.error = error;

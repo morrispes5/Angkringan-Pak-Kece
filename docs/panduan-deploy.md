@@ -66,6 +66,7 @@ Bila database itu nanti dipakai untuk catatan sungguhan, hapus variabel `IZINKAN
 | "Terlalu banyak percobaan masuk" | Lima kali mencoba dalam semenit. Tunggu satu menit |
 | Build gagal pada `pnpm db:migrasi` | `DATABASE_URL_MIGRASI` salah atau belum dicentang untuk Production |
 | Deployment pratinjau dari PR tidak bisa dipakai masuk | Memang begitu. Variabelnya hanya untuk Production |
+| PR sudah digabung tetapi versi online belum berubah | Di Vercel buka **Deployments**, cari yang bertanda Production untuk commit terbaru di `main`. Bila tidak ada, buka deployment commit itu, tekan menu titik tiga, lalu **Promote to Production** |
 | Setelah `BETTER_AUTH_SECRET` diganti semua orang diminta masuk lagi | Memang begitu. Cookie lama tidak berlaku lagi |
 
 Vercel Hobby hanya untuk pemakaian pribadi dan nonkomersial. Cukup untuk tugas kuliah, tetapi tidak untuk operasional usaha.

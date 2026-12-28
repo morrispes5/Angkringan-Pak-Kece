@@ -34,6 +34,21 @@ describe('Modal', () => {
     expect(onTutup).toHaveBeenCalledOnce();
   });
 
+  it('tidak ikut mengirim formulir yang membungkusnya', async () => {
+    const kirimLuar = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const kirimModal = vi.fn();
+    render(
+      <form onSubmit={kirimLuar}>
+        <Modal buka onTutup={() => {}} judul="Isian belum disimpan" labelKirim="Buang isian" onKirim={kirimModal}>
+          <p>Yakin?</p>
+        </Modal>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Buang isian' }));
+    expect(kirimModal).toHaveBeenCalledOnce();
+    expect(kirimLuar).not.toHaveBeenCalled();
+  });
+
   it('menandai kolom yang salah dan tetap terbuka', async () => {
     const onTutup = buka(() => {
       throw new GalatApi(400, 'Validasi gagal', { namaKategori: 'Nama kategori wajib diisi' });
