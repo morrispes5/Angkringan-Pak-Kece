@@ -7,6 +7,7 @@ import type { Lingkup } from './rute/bantu.js';
 import { ruteCabang } from './rute/cabang.js';
 import { ruteHarian } from './rute/harian.js';
 import { ruteKategori, ruteMenu } from './rute/menu.js';
+import { ruteBeranda, ruteRekap } from './rute/rekap.js';
 import { periksaSesi, ruteAkunSaya, ruteMasuk, tolakSitusLain } from './rute/sesi.js';
 
 interface Kebutuhan {
@@ -36,5 +37,7 @@ export function buatApp({ db, autentikasi }: Kebutuhan) {
   app.route('/menu', ruteMenu(db));
   app.route('/kategori', ruteKategori(db));
   app.route('/harian', ruteHarian(db));
+  app.route('/beranda', ruteBeranda(db));
+  app.route('/rekap', ruteRekap(db));
   return app;
 }

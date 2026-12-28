@@ -1,34 +1,7 @@
-import { createHash } from 'node:crypto';
-import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { hariIni, tambahHari } from '../../shared/domain/tanggal';
 import type { CatatanHarian } from '../../shared/kontrak/jawaban';
-import { ALAMAT } from './pengaturan';
-
-// Setiap tes memakai cabang sendiri supaya catatannya tidak bercampur dengan tes lain yang berjalan bersamaan.
-interface Tempat {
-  cabang: string;
-  namaCabang: string;
-  sate: string;
-  nasi: string;
-}
-
-const kirim = (request: APIRequestContext, jalur: string, data: object) =>
-  request.post(`/api${jalur}`, { data, headers: { origin: ALAMAT } });
-
-/** Cabang baru dengan upah 25.000, dan dua menu berharga sama dengan contoh PRD bagian 6. */
-async function siapkan(request: APIRequestContext, info: TestInfo): Promise<Tempat> {
-  const acak = createHash('sha256').update(`${info.testId}${info.retry}`).digest('hex').slice(0, 4).toUpperCase();
-  const tanda = info.project.name.toUpperCase();
-  const tempat = { cabang: `U${acak}`, namaCabang: `Cabang ${acak}`, sate: `Sate ${tanda}`, nasi: `Nasi ${tanda}` };
-  const cabang = await kirim(request, '/cabang', {
-    kodeCabang: tempat.cabang, namaCabang: tempat.namaCabang, alamat: 'Khusus tes', upahHarian: 25_000,
-  });
-  expect(cabang.status()).toBe(201);
-  // Menunya dipakai bersama. Yang sudah ada menjawab 409.
-  await kirim(request, '/menu', { kodeMenu: `CTH-${tanda}-1`, namaKategori: 'Sate & Lauk', namaMenu: tempat.sate, hargaJual: 3000, hargaBeli: 2000, gambar: 'sate' });
-  await kirim(request, '/menu', { kodeMenu: `CTH-${tanda}-2`, namaKategori: 'Nasi', namaMenu: tempat.nasi, hargaJual: 5000, hargaBeli: 3500, gambar: 'nasi' });
-  return tempat;
-}
+import { kirim, siapkan, type Tempat } from './alat';
 
 async function buka(page: Page, tempat: Tempat, tanggal: string) {
   await page.addInitScript((kode) => localStorage.setItem('pakkece.cabang', kode), tempat.cabang);

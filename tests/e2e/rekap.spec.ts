@@ -1,0 +1,156 @@
+import { mkdirSync, readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { bukaDiCabang, simpanLewatApi, siapkan } from './alat';
+
+const ARP = { cabang: 'ARP', namaCabang: 'Cabang Arya Putra' };
+const pilih = (page: Page, periode: string) => page.getByRole('tab', { name: periode, exact: true }).click();
+const tabelRekap = (page: Page) => page.getByRole('table').first();
+const badan = (page: Page) => tabelRekap(page).locator('tbody tr');
+const jumlah = (page: Page) => tabelRekap(page).locator('tfoot td');
+const untung = (page: Page) => page.locator('.stat-main .stat-value');
+/** Kolom kedua (periode) dan kolom terakhir (untung bersih) setiap baris. */
+const isiTabel = async (page: Page) =>
+  (await badan(page).all()).reduce<Promise<string[][]>>(async (hasil, baris) => {
+    const sel = await baris.locator('td').allInnerTexts();
+    return [...await hasil, [sel[1] ?? '', sel.at(-1) ?? '']];
+  }, Promise.resolve([]));
+
+test('U-09 dan U-17: laba per minggu, lalu CSV empat periode sama dengan layar', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  await simpanLewatApi(request, info, tempat, '2026-11-09', 26);
+  await simpanLewatApi(request, info, tempat, '2026-11-10', 14, { uangTunai: 40_000, uangQris: 0 });
+  await simpanLewatApi(request, info, tempat, '2026-11-16', 8);
+  await bukaDiCabang(page, tempat, '/rekap');
+  await page.getByLabel('Pilih bulan').fill('2026-11');
+  await pilih(page, 'Mingguan');
+  await expect(page.getByRole('heading', { name: 'Rekap mingguan' })).toBeVisible();
+  await expect.poll(() => isiTabel(page)).toEqual([
+    ['26 Okt – 1 Nov 2026', 'Rp0'], ['2–8 Nov 2026', 'Rp0'], ['9–15 Nov 2026', 'Rp40.000'],
+    ['16–22 Nov 2026', 'Rp8.000'], ['23–29 Nov 2026', 'Rp0'], ['30 Nov – 6 Des 2026', 'Rp0'],
+  ]);
+  await expect(untung(page)).toHaveText('Rp48.000');
+  await expect(page.locator('.card-head').first()).toContainText('Selisih kas -Rp2.000 · 2 hari belum diperiksa');
+
+  const folder = `test-results/csv-${info.project.name}`;
+  mkdirSync(folder, { recursive: true });
+  for (const periode of ['Harian', 'Mingguan', 'Bulanan', 'Tahunan']) {
+    await pilih(page, periode);
+    await expect(page.getByRole('heading', { name: `Rekap ${periode.toLowerCase()}` })).toBeVisible();
+    const unduhan = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Unduh CSV' }).click();
+    const berkas = await unduhan;
+    expect(berkas.suggestedFilename()).toMatch(
+      new RegExp(`^rekap-${periode.toLowerCase()}-${tempat.cabang.toLowerCase()}-\\d{4}-\\d\\d-\\d\\d_sd_\\d{4}-\\d\\d-\\d\\d\\.csv$`));
+    await expect(page.getByRole('status').filter({ hasText: berkas.suggestedFilename() })).toContainText('CSV diunduh');
+    await berkas.saveAs(`${folder}/${periode.toLowerCase()}.csv`);
+
+    const [tanda, kepala = '', ...isi] = readFileSync(`${folder}/${periode.toLowerCase()}.csv`, 'utf8').trimEnd().split('\r\n');
+    expect(tanda).toBe('\uFEFFsep=;');
+    const kolom = kepala.split(';');
+    // Kolom di layar yang juga ada di CSV, berurutan.
+    const harian = periode === 'Harian';
+    const sama = ['Periode', ...(harian ? [] : ['Hari dicatat']), 'Bawa', 'Laku', 'Sisa', 'Setor ke pusat', 'Untung barang',
+      'Uang masuk', 'Upah', 'Pengeluaran lain', 'Untung bersih'];
+    const dariCsv = isi.map((baris) => sama.map((k) => baris.split(';')[kolom.indexOf(k)]));
+    const polos = (teks: string) => teks.trim().replaceAll('–', '-').replace(/^(-?)Rp/, '$1').replace(/^(-?\d+(\.\d{3})+)$/, (t) => t.replaceAll('.', ''));
+    const dariLayar = await Promise.all((await tabelRekap(page).locator('tbody tr, tfoot tr').all())
+      .map(async (tr) => (await tr.locator('td').allInnerTexts()).slice(1).map(polos)));
+    // Layar menulis tanda hubung untuk pengeluaran 0, dan untuk uang yang belum diisi.
+    expect(dariCsv.map((b) => b.map((v, i) => (sama[i] === 'Uang masuk' || sama[i] === 'Pengeluaran lain') && (v === '0' || v === '') ? 'nol' : v)))
+      .toEqual(dariLayar.map((b) => b.map((v, i) => (sama[i] === 'Uang masuk' || sama[i] === 'Pengeluaran lain') && (v === '0' || v === '-') ? 'nol' : v)));
+    expect(dariCsv.at(-1)?.[0]).toBe('TOTAL');
+    expect(dariCsv.at(-1)?.at(-1)).toBe('48000');
+  }
+});
+
+test('U-10: laba akhir dan awal tahun tidak tercampur', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  await simpanLewatApi(request, info, tempat, '2025-12-31', 10);
+  await simpanLewatApi(request, info, tempat, '2026-01-01', 15);
+  await bukaDiCabang(page, tempat, '/rekap');
+  await page.getByLabel('Pilih bulan').fill('2025-12');
+  await expect.poll(() => isiTabel(page)).toEqual([['Rab, 31 Des 2025', 'Rp10.000']]);
+  await page.getByLabel('Pilih bulan').fill('2026-01');
+  await expect.poll(() => isiTabel(page)).toEqual([['Kam, 1 Jan 2026', 'Rp15.000']]);
+  await expect(untung(page)).toHaveText('Rp15.000');
+
+  await pilih(page, 'Bulanan');
+  await page.getByLabel('Pilih tahun').selectOption('2025');
+  await expect(badan(page)).toHaveCount(12);
+  await expect(badan(page).nth(11).locator('td').last()).toHaveText('Rp10.000');
+  await expect(untung(page)).toHaveText('Rp10.000');
+  await page.getByLabel('Pilih tahun').selectOption('2026');
+  await expect(untung(page)).toHaveText('Rp15.000');
+  await expect(badan(page).first().locator('td').last()).toHaveText('Rp15.000');
+
+  await pilih(page, 'Tahunan');
+  await expect.poll(async () => (await isiTabel(page)).slice(0, 2)).toEqual([['2025', 'Rp10.000'], ['2026', 'Rp15.000']]);
+});
+
+test('data demo November sama dengan aplikasi acuan, dan barisnya membuka catatan', async ({ page }) => {
+  await bukaDiCabang(page, ARP, '/rekap');
+  await page.getByLabel('Pilih bulan').fill('2026-11');
+  await expect(untung(page)).toHaveText('Rp2.864.000');
+  await expect(badan(page)).toHaveCount(26);
+  await expect(jumlah(page).last()).toHaveText('Rp2.864.000');
+  await expect(page.locator('.stat-row')).toContainText('dari 6.109 bawa');
+  await expect(page.locator('.stat-row')).toContainText('upah Rp1.300.000 · lain Rp205.000');
+  await expect(page.getByRole('table').nth(1).getByRole('row', { name: /^Sate Rp/ })).toContainText('Rp2.619.000');
+
+  // 18 November libur, jadi tidak punya baris.
+  await expect(badan(page).filter({ hasText: 'Rab, 18 Nov 2026' })).toHaveCount(0);
+  await badan(page).filter({ hasText: 'Kam, 19 Nov 2026' }).locator('td').nth(3).click();
+  await expect(page).toHaveURL(/\/catat\?tanggal=2026-11-19$/);
+  await page.goBack();
+  // Pilihannya masih diingat, dan tautannya bisa dibuka dengan papan ketik.
+  await expect(page.getByLabel('Pilih bulan')).toHaveValue('2026-11');
+  await page.getByRole('link', { name: 'Jum, 20 Nov 2026' }).press('Enter');
+  await expect(page).toHaveURL(/\/catat\?tanggal=2026-11-20$/);
+});
+
+test('jawaban lama yang datang terlambat tidak menimpa periode yang dipilih', async ({ page }) => {
+  await bukaDiCabang(page, ARP, '/rekap');
+  await page.getByLabel('Pilih bulan').fill('2026-11');
+  await expect(untung(page)).toHaveText('Rp2.864.000');
+  let lepaskan = () => {};
+  const tertahan = new Promise<void>((selesai) => { lepaskan = selesai; });
+  await page.route('**/api/rekap?periode=mingguan**', async (rute) => {
+    const jawaban = await rute.fetch();
+    await tertahan;
+    await rute.fulfill({ response: jawaban });
+  });
+  await pilih(page, 'Mingguan');
+  await pilih(page, 'Bulanan');
+  await expect(page.getByRole('heading', { name: 'Rekap bulanan' })).toBeVisible();
+  const terlambat = page.waitForResponse(/periode=mingguan/);
+  lepaskan();
+  await terlambat;
+  await expect(page.getByRole('heading', { name: 'Rekap bulanan' })).toBeVisible();
+  await expect(badan(page)).toHaveCount(12);
+  await expect(page.getByRole('heading', { name: 'Rekap mingguan' })).toHaveCount(0);
+});
+
+test('bulan tanpa catatan, mengganti cabang, dan unduhan yang gagal', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  await bukaDiCabang(page, tempat, '/rekap');
+  await page.getByLabel('Pilih bulan').fill('2026-11');
+  await expect(page.getByText('Belum ada catatan di periode ini.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Per menu' })).toHaveCount(0);
+  await expect(page.locator('.card-head').first()).not.toContainText('belum diperiksa');
+  await page.getByLabel('Pilih cabang').selectOption('ARP');
+  await expect(page.locator('.eyebrow')).toHaveText('Cabang Arya Putra');
+  await page.getByLabel('Pilih bulan').fill('2026-11');
+  await expect(untung(page)).toHaveText('Rp2.864.000');
+
+  await page.route('**/api/rekap/csv**', (rute) => rute.fulfill({ status: 500, json: { pesan: 'Terjadi kesalahan pada server. Silakan coba lagi.' } }));
+  await page.getByRole('button', { name: 'Unduh CSV' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Terjadi kesalahan pada server.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Unduh CSV' })).toBeEnabled();
+});
+
+test('halaman rekap tidak melebar keluar layar', async ({ page }) => {
+  await bukaDiCabang(page, ARP, '/rekap');
+  await page.getByLabel('Pilih bulan').fill('2026-11');
+  await expect(badan(page)).toHaveCount(26);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});

@@ -33,7 +33,8 @@ interface Pilihan {
   biarkan401?: boolean;
 }
 
-async function minta<T>(metode: string, alamat: string, isi?: unknown, { biarkan401 = false }: Pilihan = {}): Promise<T> {
+/** Mengirim permintaan dan mengembalikan jawaban yang berhasil. Selain itu melempar GalatApi. */
+async function kirim(metode: string, alamat: string, isi?: unknown, { biarkan401 = false }: Pilihan = {}): Promise<Response> {
   const headers = new Headers({ Accept: 'application/json' });
   const cabang = cabangTersimpan.baca();
   if (cabang) headers.set('X-Cabang', cabang);
@@ -50,14 +51,31 @@ async function minta<T>(metode: string, alamat: string, isi?: unknown, { biarkan
   } catch {
     throw new GalatApi(0, 'Tidak bisa terhubung ke server. Pastikan aplikasi sedang berjalan.');
   }
-  if (jawaban.status === 204) return undefined as T;
+  if (jawaban.ok) return jawaban;
 
   const hasil: unknown = await jawaban.json().catch(() => null);
-  if (jawaban.ok) return hasil as T;
-
   const { pesan = `Terjadi kesalahan (HTTP ${jawaban.status}).`, kesalahan } = (hasil ?? {}) as Partial<JawabanKesalahan>;
   if (jawaban.status === 401 && !biarkan401) saatSesiHabis(pesan);
   throw new GalatApi(jawaban.status, pesan, kesalahan);
+}
+
+async function minta<T>(...permintaan: Parameters<typeof kirim>): Promise<T> {
+  const jawaban = await kirim(...permintaan);
+  return (jawaban.status === 204 ? undefined : await jawaban.json().catch(() => null)) as T;
+}
+
+/** Mengunduh berkas lalu menyimpannya lewat peramban. Mengembalikan nama berkasnya. */
+async function unduh(alamat: string): Promise<string> {
+  const jawaban = await kirim('GET', alamat);
+  const nama = /filename="([^"]+)"/.exec(jawaban.headers.get('content-disposition') ?? '')?.[1] ?? 'rekap.csv';
+  const tautan = document.createElement('a');
+  tautan.href = URL.createObjectURL(await jawaban.blob());
+  tautan.download = nama;
+  document.body.append(tautan);
+  tautan.click();
+  tautan.remove();
+  setTimeout(() => URL.revokeObjectURL(tautan.href), 1000);
+  return nama;
 }
 
 export const api = {
@@ -65,6 +83,7 @@ export const api = {
   post: <T>(alamat: string, isi: unknown, pilihan?: Pilihan) => minta<T>('POST', alamat, isi, pilihan),
   put: <T>(alamat: string, isi: unknown) => minta<T>('PUT', alamat, isi),
   hapus: (alamat: string) => minta<undefined>('DELETE', alamat),
+  unduh,
 };
 
 /** Pesan yang bisa ditampilkan dari galat apa pun. */
