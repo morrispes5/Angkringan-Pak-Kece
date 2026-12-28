@@ -13,7 +13,7 @@ Terakhir diperbarui: 28 Desember 2026.
 | 7. Beranda, rekap, dan CSV | Selesai, PR #8 digabung 28 Desember 2026. Membuka CSV di Excel menunggu pemilik repo |
 | 8. Analisis dan Tutorial | Selesai, PR #9 digabung 28 Desember 2026 |
 | 9. Uji menyeluruh | Selesai, PR #10 digabung 28 Desember 2026. U-17 menunggu dibuka di Excel |
-| 10. Uji pengelola, rilis, dan bahan laporan | Bagian agent selesai, menunggu PR digabung. U-12 dan tag `v1.0.0` belum |
+| 10. Uji pengelola, rilis, dan bahan laporan | Bagian agent selesai di PR #11 dan dirilis sebagai `v1.0.0`. U-12 dan U-17 menunggu pemilik repo |
 
 ## Hasil tes terakhir
 
@@ -28,7 +28,7 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | `pnpm test:e2e` | 150 dari 150 lulus (75 kasus pada 390 dan 1280 piksel) |
 | Semua halaman dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
 
-Versi online di https://angkringan-pak-kece.vercel.app sudah berisi Milestone 9 sejak PR #10 digabung. Pemeriksaan lengkapnya dilakukan pada Milestone 4, dan keamanannya diulang pada Milestone 9:
+Versi online di https://angkringan-pak-kece.vercel.app diperbarui otomatis setiap PR digabung ke `main`. Pemeriksaan lengkapnya dilakukan pada Milestone 4, dan keamanannya diulang pada Milestone 9:
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -141,10 +141,9 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 - **Membuka CSV di Microsoft Excel (U-17).** Excel tidak tersedia di tempat tes ini, jadi perlu dicoba pemilik repo: unduh rekap mingguan dari versi online, buka di Excel, lalu pastikan kolomnya terpisah dan baris TOTAL sama dengan layar.
 - **U-12 dan M2.** Perlu pengujian dengan pengelola sungguhan. Lembarnya di `docs/tests/lembar-uji-pengelola.md`.
-- **Tag `v1.0.0`.** Dibuat setelah PR Milestone 10 digabung, versi online berubah, dan uji cepatnya lulus.
 
 ## Langkah berikutnya
 
-1. Gabungkan PR Milestone 10, periksa versi online, lalu buat tag `v1.0.0`.
-2. Pemilik repo membuka CSV di Excel (U-17) dan menguji bersama pengelola (U-12).
-3. Tim memperbarui laporan memakai `docs/untuk-laporan.md`.
+1. Pemilik repo membuka CSV di Excel (U-17) dan menguji bersama pengelola (U-12).
+2. Tim memperbarui laporan memakai `docs/untuk-laporan.md`.
+3. Bila ada temuan dari kedua uji itu, perbaiki lalu rilis `v1.0.1`.
