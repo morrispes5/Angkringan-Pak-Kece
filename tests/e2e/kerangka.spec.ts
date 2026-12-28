@@ -104,6 +104,8 @@ test('target sentuh di kerangka minimal 44 piksel', async ({ page }) => {
     [...document.querySelectorAll<HTMLElement>('.shell a, .shell button, .shell select')]
       .filter((el) => el.getClientRects().length > 0)
       .filter((el) => {
+        // Yang berada di luar layar perlu digulir dulu supaya titiknya bisa diperiksa.
+        el.scrollIntoView({ block: 'center' });
         const { x, y, width, height } = el.getBoundingClientRect();
         const [cx, cy] = [x + width / 2, y + height / 2];
         return [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].some(([dx = 0, dy = 0]) => !el.contains(document.elementFromPoint(cx + dx, cy + dy)));

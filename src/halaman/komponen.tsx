@@ -6,6 +6,7 @@ import { GagalMuat, Kosong, Memuat } from '@/components/keadaan';
 import { KepalaHalaman } from '@/components/kepala-halaman';
 import { konfirmasi } from '@/components/konfirmasi';
 import { Modal } from '@/components/modal';
+import { PilihGambar } from '@/components/pilih-gambar';
 import { toast } from '@/components/toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardHead } from '@/components/ui/card';
@@ -113,19 +114,7 @@ export function ContohKomponen() {
       <GagalMuat pesan="Tidak bisa terhubung ke server." />
 
       <Modal buka={modal} onTutup={() => setModal(false)} judul="Tambah menu" labelKirim="Tambah" onKirim={kirim}>
-        <div className="field">
-          <span className="label">Gambar</span>
-          <div className="pic-picker">
-            {Object.entries(GAMBAR_MENU).map(([kunci, { label }]) => (
-              <label key={kunci} title={label}>
-                <input type="radio" name="gambar" value={kunci} defaultChecked={kunci === 'lainnya'} aria-label={label} />
-                <span>
-                  <GambarMenu kunci={kunci} />
-                </span>
-              </label>
-            ))}
-          </div>
-        </div>
+        <PilihGambar />
         <div className="grid grid-2">
           <Isian name="kodeMenu" label="Kode" defaultValue="MN-008" />
           <IsianPilihan name="namaKategori" label="Kategori">
