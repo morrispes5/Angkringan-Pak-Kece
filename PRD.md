@@ -46,6 +46,7 @@ Hanya butir di tabel ini yang boleh berbeda dari acuan.
 | Sisa yang belum diisi | Dianggap 0 | Wajib diisi bila Bawa terisi | Laporan 2.5 |
 | Isian yang belum tersimpan | Hilang saat pindah tanggal | Ada konfirmasi, dan tombol "Coba lagi" saat jaringan putus | KN-05 |
 | Akun | Kata sandi minimal 6 karakter, nama pengguna sampai 50 karakter | Kata sandi minimal 8, nama pengguna sampai 30 | Aplikasi terbuka di internet dan mengikuti batas Better Auth |
+| Header di ponsel | Melar sampai sekitar 200 piksel bila isi halaman pendek | Tingginya selalu mengikuti isi header | Memperbaiki cacat di acuan, keputusan pemilik repo |
 | Warna | Oranye dan cokelat | Palet baru di bagian 7, bisa dikembalikan lewat satu berkas | Keputusan pemilik repo |
 
 ## 4. Fungsi dan syarat penerimaan

@@ -598,12 +598,17 @@ a.stat:hover { border-color: var(--accent-garis-3); }
 .keluar-ringkas > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .keluar-ringkas strong { font-size: 1.15rem; }
 
-/* ---------- Tambahan (PRD bagian 5): fokus papan ketik dan target sentuh 44 piksel ---------- */
+/* ---------- Tambahan: fokus papan ketik, header ponsel, dan target sentuh 44 piksel ---------- */
 .input::placeholder { color: var(--contoh-isian); opacity: 1; }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .side :focus-visible, .login-art :focus-visible, .hero :focus-visible, .sumbar :focus-visible, .toast :focus-visible { outline-color: var(--accent-terang); }
 .input:focus-visible, .select:focus-visible, .stepper input:focus-visible, .cabang-switch select:focus-visible { outline: none; }
+
+/* Di ponsel, tinggi header mengikuti isinya. Pada acuan header melar bila isi halaman pendek (PRD bagian 3). */
+@media (max-width: 900px) {
+    .shell { grid-template-rows: auto 1fr; }
+}
 
 /* Ukuran yang terlihat tetap seperti acuan. Yang diperluas hanya daerah sentuhnya. */
 .btn, .icon-btn, .brand { position: relative; }

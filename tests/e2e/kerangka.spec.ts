@@ -67,6 +67,15 @@ test('navigasi di kiri pada layar lebar dan di bawah pada ponsel', async ({ page
   }
 });
 
+test('header tidak melar walau isi halaman pendek', async ({ page, viewport }) => {
+  await page.goto('/data/kategori');
+  await expect(judul(page)).toHaveText('Kategori');
+  const kotak = await page.locator('.side').boundingBox();
+  // Di layar lebar bilah samping memang setinggi layar. Di ponsel tingginya sama dengan halaman panjang di acuan.
+  if (viewport && viewport.width < 900) expect(Math.round(kotak?.height ?? 0)).toBe(67);
+  else expect(kotak?.height).toBe(viewport?.height);
+});
+
 test('pilihan "Kelola cabang" membuka halaman Cabang dan pilihan cabang tidak berubah', async ({ page }) => {
   await page.goto('/beranda');
   const pilihan = page.getByLabel('Pilih cabang');
