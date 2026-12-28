@@ -12,6 +12,7 @@ import {
 } from '@/components/ikon';
 import { konfirmasi } from '@/components/konfirmasi';
 import { inisial } from '@/lib/format';
+import { bolehTinggalkan } from '@/lib/isian-tertunda';
 import { keluar, KonteksSesi, pakaiCabang, useSesi, useSesiMentah } from '@/lib/sesi';
 
 const NAVIGASI = [
@@ -116,9 +117,10 @@ function PilihCabang() {
       <select
         aria-label="Pilih cabang"
         value={cabang?.kodeCabang}
-        onChange={(e) => {
-          if (e.target.value === KELOLA) pindah('/data/cabang');
-          else pakaiCabang(e.target.value);
+        onChange={async (e) => {
+          const dipilih = e.target.value;
+          if (dipilih === KELOLA) await pindah('/data/cabang');
+          else if (await bolehTinggalkan()) pakaiCabang(dipilih);
         }}
       >
         {daftarCabang.map((c) => (
@@ -138,6 +140,7 @@ function PenggunaAktif() {
   const { namaLengkap, username } = useSesi().admin;
 
   async function tanyaKeluar() {
+    if (!await bolehTinggalkan()) return;
     const setuju = await konfirmasi({
       judul: 'Keluar?',
       pesan: 'Data yang sudah disimpan tetap aman.',

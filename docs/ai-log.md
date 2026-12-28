@@ -9,3 +9,4 @@ Satu baris per sesi. Kolom terakhir diisi anggota tim setelah memeriksa hasilnya
 | 28 Desember 2026 | Claude Code | Milestone 3: skema database, migrasi, data demo, layanan simpan, rekap, beranda, dan analisis | Seluruh kode di `server/db/`, `server/repositori/`, `server/layanan/`, `drizzle/`, skrip data demo, dan tes integrasinya | menunggu |
 | 28 Desember 2026 | Claude Code | Milestone 4: masuk dan sesi, halaman Admin dan Cabang, pemilih cabang, konfigurasi Vercel, dan workflow data demo | Seluruh kode di PR Milestone 4 dan `docs/panduan-deploy.md` | menunggu |
 | 28 Desember 2026 | Claude Code | Milestone 5: halaman Menu dan Kategori beserta rute dan larangan hapusnya, serta pemeriksaan versi online | Seluruh kode di PR Milestone 5 | menunggu |
+| 28 Desember 2026 | Claude Code | Milestone 6: halaman Catat Harian, rute `/api/harian`, penjaga isian, kirim ulang, dan penanganan bentrok | Seluruh kode di PR Milestone 6 | menunggu |

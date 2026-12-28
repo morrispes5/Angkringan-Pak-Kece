@@ -6,6 +6,7 @@ import { toast } from '@/components/toast';
 import { api, cabangTersimpan, pesanGalat } from '@/lib/api';
 import { GalatApi } from '@/lib/galat-api';
 import { buatGudang } from '@/lib/gudang';
+import { tandaiIsian } from '@/lib/isian-tertunda';
 import type { Admin, Cabang } from '../../shared/kontrak/jawaban';
 
 export interface Sesi {
@@ -95,6 +96,8 @@ export async function keluar(alamat: string): Promise<void> {
 export function akhiriSesi(alamat: string, pesan: string): boolean {
   if (!gudang.baca()) return false;
   catatKeluar(alamat, pesan);
+  // Tanpa ini, penjaga isian akan menahan perpindahan ke halaman masuk.
+  tandaiIsian(false);
   gudang.ubah(() => null);
   return true;
 }

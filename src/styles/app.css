@@ -616,3 +616,35 @@ a.stat:hover { border-color: var(--accent-garis-3); }
     content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     width: max(100%, 44px); height: max(100%, 44px);
 }
+
+/* ---------- Tambahan: Catat Harian (PRD bagian 3) ---------- */
+/* Tombol tambah dan kurang tetap terlihat 32 piksel. Daerah sentuhnya melebar 12 piksel ke arah kotak angka. */
+.stepper button { position: relative; z-index: 1; }
+.stepper button::after { content: ''; position: absolute; top: 0; bottom: 0; width: 44px; left: 0; }
+.stepper button:last-child::after { left: auto; right: 0; }
+.date-pick input { inset: -3px 0; height: calc(100% + 6px); }
+.cek-detail summary { position: relative; }
+.cek-detail summary::after { content: ''; position: absolute; inset: -3px 0; }
+.date-pick.is-invalid { border-color: var(--danger); color: var(--danger); }
+.date-pick:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.biaya-ket { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.biaya-ket .field { flex: 1; min-width: 0; }
+.biaya-ket .btn { margin-bottom: 22px; flex: none; }
+.biaya-tambah { align-self: flex-start; margin: 0 0 16px; }
+@media (min-width: 1101px) {
+    /* Baris pengeluaran berikutnya sejajar dengan baris pertama, di sebelah kanan kolom upah. */
+    .biaya-lanjutan > :first-child { grid-column: 2; }
+    .biaya-tambah { margin-left: calc((100% - 36px) / 3 + 18px); }
+}
+
+.rincian-hasil { margin: 0; max-width: 460px; display: grid; gap: 8px; }
+.rincian-hasil div { display: flex; justify-content: space-between; gap: 16px; }
+.rincian-hasil dt { color: var(--text-2); }
+.rincian-hasil dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rincian-hasil .jumlah { border-top: 1px solid var(--line); padding-top: 8px; }
+.rincian-hasil .jumlah dt, .rincian-hasil .jumlah dd { font-weight: 700; color: var(--ink); }
+.rincian-hasil .akhir dd { font-size: 18px; font-weight: 800; }
+
+.sumbar-pesan { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--gelap-rugi); }
+.sumbar-pesan svg { width: 18px; height: 18px; flex: none; }

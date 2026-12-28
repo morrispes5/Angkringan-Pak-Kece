@@ -8,8 +8,8 @@ Terakhir diperbarui: 28 Desember 2026.
 | 2. Rumus dan tanggal | Selesai, PR #3 digabung 28 Desember 2026 |
 | 3. Database dan layanan | Selesai, PR #4 digabung 28 Desember 2026 |
 | 4. Akun, cabang, dan versi online pertama | Selesai, PR #5 digabung 28 Desember 2026. Satu pemeriksaan tersisa, lihat "Tertunda" |
-| 5. Data menu | Selesai dikerjakan, menunggu PR digabung |
-| 6. Catat Harian | Belum dimulai |
+| 5. Data menu | Selesai, PR #6 digabung 28 Desember 2026 |
+| 6. Catat Harian | Selesai dikerjakan, menunggu PR digabung |
 | 7. Beranda, rekap, dan CSV | Belum dimulai |
 | 8. Analisis dan Tutorial | Belum dimulai |
 | 9. Uji menyeluruh | Belum dimulai |
@@ -22,11 +22,11 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | Pemeriksaan | Hasil |
 |---|---|
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
-| `pnpm test` | 161 dari 161 lulus |
+| `pnpm test` | 175 dari 175 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 127 dari 127 lulus, termasuk 18 berkas pembanding aplikasi Java |
-| `pnpm test:e2e` | 70 dari 70 lulus (35 kasus pada 390 dan 1280 piksel) |
-| Halaman Masuk, Menu, Kategori, Cabang, dan Admin dibanding acuan | Sama, kecuali batas username dan kata sandi yang disengaja (PRD bagian 3) |
+| `pnpm test:integration` | 130 dari 130 lulus, termasuk 18 berkas pembanding aplikasi Java |
+| `pnpm test:e2e` | 106 dari 106 lulus (53 kasus pada 390 dan 1280 piksel) |
+| Halaman Masuk, Catat Harian, Menu, Kategori, Cabang, dan Admin dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
 
 Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Milestone 4:
 
@@ -38,17 +38,31 @@ Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Mil
 | Masuk dengan akun yang tidak ada | Ditolak dengan pesan yang benar |
 | Masuk dengan akun demo | **Belum dicoba** |
 
-| Kasus uji | Hasil lewat aplikasi lokal |
+| Kasus uji | Hasil lewat aplikasi lokal, 390 dan 1280 piksel |
 |---|---|
-| U-01 | Lulus |
-| U-02 | Lulus |
-| U-14 | Lulus. Rute `/api/harian` belum ada, jadi diulang pada Milestone 6 |
-| U-19 bagian cabang | Lulus |
-| U-20 | Lulus |
+| U-01, U-02 | Lulus |
+| U-03 sampai U-08 | Lulus |
+| U-14 | Lulus, diulang setelah rute `/api/harian` ada |
+| U-15 | Lulus. Lima tanggal, masing-masing satu catatan utuh |
+| U-16 | Lulus |
+| U-19, U-20 | Lulus |
 
-U-04 sampai U-10, U-15, U-16, U-18, U-19 bagian catatan, dan U-21 baru diuji pada tingkat layanan. Kasus lain belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
+U-09, U-10, U-18, dan U-21 baru diuji pada tingkat layanan. U-12, U-13, dan U-17 belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
 
 Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 6
+
+- **Rincian hasil** (omzet, setor, untung barang, pengeluaran, untung bersih) ditaruh di kartu sendiri tepat di atas bilah simpan. Bilahnya sendiri tetap sama dengan acuan supaya tidak menutupi formulir di ponsel.
+- **Baris pengeluaran pertama** menempati susunan yang sama dengan acuan. Baris berikutnya muncul lewat tombol "Tambah pengeluaran". Baris yang kosong sama sekali tidak dikirim.
+- **Sisa kosong:** tombol Simpan tetap bisa ditekan, lalu kotak yang kurang ditandai dan dipilih. Selama belum lengkap, menu itu tidak ikut dihitung dan bilahnya bertuliskan "Sisa belum lengkap".
+- **Tombol kurang pada kotak Sisa yang kosong menulis 0**, sebagai cara cepat menandai habis.
+- **Pada catatan lama, menu yang baru ditambahkan** tetap ditanya sisanya. Angka 0 yang tampil di sana bukan isian pengguna.
+- **Bagian cek uang selalu terbuka**, sama seperti tampilan acuan.
+- **Kotak angka memakai `type="text"` dengan papan ketik angka**, bukan `type="number"` seperti acuan, karena roda tetikus bisa mengubah nilainya tanpa sengaja.
+- **"Coba lagi"** muncul bila jawaban server tidak sampai, server sedang bermasalah, atau belum menjawab dalam 35 detik.
+- **Mengganti cabang dan keluar** juga ditanya dulu bila ada isian yang belum disimpan.
+- **Cabang aktif diingat per tab.** Di acuan, mengganti cabang di satu tab membuat tab lain menyimpan ke cabang yang salah.
 
 ## Keputusan pada Milestone 5
 
@@ -104,9 +118,8 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 ## Langkah berikutnya
 
-Milestone 6 setelah PR Milestone 5 digabung: halaman Catat Harian. Yang perlu diingat:
+Milestone 7 setelah PR Milestone 6 digabung: Beranda, Rekap, dan CSV. Yang perlu diingat:
 
-- Layanannya sudah ada di `server/layanan/catatan.ts`. Yang kurang adalah rute `/api/harian` dan layarnya.
-- Rute memakai `skemaCatatan(hariIni())` dan `cabangAktif(db, c.req.header('X-Cabang'))`.
-- Pratinjau di layar memakai `jumlahMenu` dan `ringkasanHari` dari `shared/domain/hitung.ts`.
-- U-14 diulang setelah rute `/api/harian` ada.
+- Layanannya sudah ada di `server/layanan/rekap.ts`. Yang kurang adalah rute, CSV, dan layarnya.
+- `useData` sudah mengabaikan jawaban lama, jadi mengganti periode dengan cepat aman.
+- Label periode memakai tanda pisah panjang. Di CSV harus diganti tanda hubung biasa.
