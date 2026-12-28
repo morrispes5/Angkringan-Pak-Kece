@@ -1,13 +1,35 @@
 import { Hono } from 'hono';
+import type { Autentikasi } from './autentikasi.js';
+import type { Database } from './db/koneksi.js';
+import { jawabGalat } from './galat.js';
+import { ruteAdmin } from './rute/admin.js';
+import type { Lingkup } from './rute/bantu.js';
+import { ruteCabang } from './rute/cabang.js';
+import { periksaSesi, ruteAkunSaya, ruteMasuk, tolakSitusLain } from './rute/sesi.js';
 
-export const app = new Hono().basePath('/api');
+interface Kebutuhan {
+  db: Database;
+  autentikasi: Autentikasi;
+}
 
-app.get('/sehat', (c) => c.json({ status: 'sehat' }));
+export function buatApp({ db, autentikasi }: Kebutuhan) {
+  const app = new Hono<Lingkup>().basePath('/api');
+  app.onError(jawabGalat);
+  app.notFound((c) => c.json({ pesan: 'Alamat yang diminta tidak ditemukan.' }, 404));
+  app.use(async (c, next) => {
+    c.header('Cache-Control', 'no-store');
+    await next();
+  });
 
-app.notFound((c) => c.json({ pesan: 'Alamat yang diminta tidak ditemukan.' }, 404));
+  app.use(tolakSitusLain(autentikasi.options.baseURL));
 
-app.onError((galat, c) => {
-  // Rincian hanya masuk log server. Pengguna menerima pesan umum.
-  console.error(galat);
-  return c.json({ pesan: 'Terjadi kesalahan pada server. Silakan coba lagi.' }, 500);
-});
+  app.route('/', ruteMasuk(db, autentikasi));
+  // Semua yang ditulis di bawah baris ini wajib punya sesi, termasuk alamat yang tidak ada.
+  app.use(periksaSesi(db, autentikasi));
+
+  app.get('/sehat', (c) => c.json({ status: 'sehat' }));
+  app.route('/', ruteAkunSaya(autentikasi));
+  app.route('/cabang', ruteCabang(db));
+  app.route('/admin', ruteAdmin(db));
+  return app;
+}

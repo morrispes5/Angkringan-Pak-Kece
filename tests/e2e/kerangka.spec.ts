@@ -84,18 +84,16 @@ test('pilihan "Kelola cabang" membuka halaman Cabang dan pilihan cabang tidak be
   await expect(pilihan).toHaveValue('ARP');
 });
 
-test('tombol Keluar meminta konfirmasi dulu', async ({ page }) => {
+test('tombol Keluar meminta konfirmasi dulu, dan Batal tidak mengakhiri sesi', async ({ page }) => {
   await page.goto('/beranda');
   await page.getByRole('button', { name: 'Keluar' }).click();
   const dialog = page.getByRole('dialog', { name: 'Keluar?' });
   await dialog.getByRole('button', { name: 'Batal' }).click();
   await expect(dialog).toBeHidden();
+  await page.reload();
   await expect(page).toHaveURL(/\/beranda$/);
-
-  await page.getByRole('button', { name: 'Keluar' }).click();
-  await dialog.getByRole('button', { name: 'Ya, keluar' }).click();
-  await expect(page).toHaveURL(/\/masuk$/);
-  await expect(judul(page)).toHaveText('Masuk');
+  await expect(judul(page)).toContainText('Admin Demo');
+  // "Ya, keluar" diuji di masuk.spec.ts (U-01), karena sesi di sini dipakai bersama tes lain.
 });
 
 test('target sentuh di kerangka minimal 44 piksel', async ({ page }) => {

@@ -1,11 +1,12 @@
 import { BelumDibuat } from '@/components/belum-dibuat';
 import { KepalaHalaman } from '@/components/kepala-halaman';
-import { CABANG_SEMENTARA } from '@/lib/data-sementara';
+import { useSesi } from '@/lib/sesi';
 
 export function Analisis() {
+  const { cabang } = useSesi();
   return (
     <>
-      <KepalaHalaman judul="Analisis Untung" atas={CABANG_SEMENTARA.namaCabang} />
+      <KepalaHalaman judul="Analisis Untung" atas={cabang?.namaCabang} />
       <BelumDibuat milestone={8} />
     </>
   );

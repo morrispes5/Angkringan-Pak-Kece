@@ -1,13 +1,15 @@
 // Alat bersama tes integrasi: sambungan, data dasar, dan isian contoh PRD bagian 6.
+import { hashPassword } from 'better-auth/crypto';
 import { sql } from 'drizzle-orm';
 import { afterAll } from 'vitest';
 import { buatDatabase, buatKolam } from '../../server/db/koneksi';
 import {
   admin, cabang, detailPembelian, detailPenjualan, detailRetur, kategoriMenu, menu, pembelian, pengaturan,
-  pengeluaran, penjualan, retur,
+  pengeluaran, penjualan, rateLimit, retur, user,
 } from '../../server/db/skema';
 import { cabangAktif } from '../../server/layanan/cabang';
 import { simpanCatatan } from '../../server/layanan/catatan';
+import { tulisAdmin } from '../../server/repositori/admin';
 import { skemaCatatan, type KirimanCatatan } from '../../shared/kontrak/catatan';
 import { alamatDatabaseUji } from './alamat';
 
@@ -18,18 +20,21 @@ afterAll(() => kolam.end());
 export const SATE = 'MN-002';
 export const NASI = 'MN-001';
 
+/** Kata sandi kedua akun uji. */
+export const SANDI = 'sandi-uji-123';
+const HASH_SANDI = await hashPassword(SANDI);
+
 /** Dua cabang, dua akun, dan dua menu dengan harga contoh PRD. */
 export async function isiDataDasar(): Promise<void> {
-  await db.execute(sql`truncate ${cabang}, ${admin}, ${kategoriMenu} cascade`);
+  await db.execute(sql`truncate ${cabang}, ${admin}, ${user}, ${kategoriMenu}, ${rateLimit} cascade`);
   await db.insert(cabang).values([
     { kodeCabang: 'BSD', namaCabang: 'Cabang BSD', alamat: 'BSD' },
     { kodeCabang: 'ARP', namaCabang: 'Cabang Arya Putra', alamat: 'Pamulang' },
   ]);
   await db.insert(pengaturan).values([{ kodeCabang: 'ARP' }, { kodeCabang: 'BSD', upahHarian: 60_000 }]);
-  await db.insert(admin).values([
-    { username: 'admin', namaLengkap: 'Admin Demo' },
-    { username: 'pengelola', namaLengkap: 'Pengelola Demo' },
-  ]);
+  for (const [username, namaLengkap] of [['admin', 'Admin Demo'], ['pengelola', 'Pengelola Demo']] as const) {
+    await tulisAdmin(db, { username, namaLengkap, hashSandi: HASH_SANDI });
+  }
   await db.insert(kategoriMenu).values([{ namaKategori: 'Nasi' }, { namaKategori: 'Sate & Lauk' }]);
   await db.insert(menu).values([
     { kodeMenu: SATE, namaKategori: 'Sate & Lauk', namaMenu: 'Sate', hargaBeli: 2000, hargaJual: 3000, gambar: 'sate' },

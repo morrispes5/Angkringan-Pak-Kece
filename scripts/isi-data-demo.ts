@@ -7,7 +7,9 @@ const alamat = alamatDatabase();
 const kolam = buatKolam(alamat);
 try {
   const hari = await isiDataDemo(buatDatabase(kolam), {
-    izin: process.env.IZINKAN_DATA_DEMO, reset: process.argv.includes('--reset'),
+    izin: process.env.IZINKAN_DATA_DEMO,
+    sandi: process.env.SANDI_AKUN_DEMO,
+    reset: process.argv.includes('--reset'),
   });
   console.log(`Data demo terisi: ${hari} hari jualan di ${namaDatabase(alamat)}`);
 } catch (galat) {

@@ -1,14 +1,15 @@
 import { defineConfig } from '@playwright/test';
-
-const PORT = 5199;
+import { ALAMAT, DATABASE_LAYAR, KEADAAN_MASUK, PORT } from './tests/e2e/pengaturan';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  globalSetup: './tests/e2e/siapkan.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: ALAMAT,
+    storageState: KEADAAN_MASUK,
     locale: 'id-ID',
     timezoneId: 'Asia/Jakarta',
     trace: 'retain-on-failure',
@@ -20,7 +21,13 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm dev --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/api/sehat`,
+    url: ALAMAT,
+    env: {
+      DATABASE_URL: DATABASE_LAYAR,
+      BETTER_AUTH_URL: ALAMAT,
+      // Hanya untuk server tes di mesin ini, bukan rahasia.
+      BETTER_AUTH_SECRET: 'rahasia-tes-layar-minimal-32-karakter',
+    },
     reuseExistingServer: !process.env.CI,
   },
 });

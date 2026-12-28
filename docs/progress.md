@@ -6,8 +6,8 @@ Terakhir diperbarui: 28 Desember 2026.
 |---|---|
 | 1. Fondasi dan kerangka | Selesai, PR #2 digabung 28 Desember 2026 |
 | 2. Rumus dan tanggal | Selesai, PR #3 digabung 28 Desember 2026 |
-| 3. Database dan layanan | Selesai dikerjakan, menunggu PR digabung |
-| 4. Akun, cabang, dan versi online pertama | Belum dimulai |
+| 3. Database dan layanan | Selesai, PR #4 digabung 28 Desember 2026 |
+| 4. Akun, cabang, dan versi online pertama | Kode selesai, menunggu PR digabung. Pemasangan online tertunda, lihat "Tertunda" |
 | 5. Data menu | Belum dimulai |
 | 6. Catat Harian | Belum dimulai |
 | 7. Beranda, rekap, dan CSV | Belum dimulai |
@@ -22,18 +22,35 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | Pemeriksaan | Hasil |
 |---|---|
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
-| `pnpm test` | 156 dari 156 lulus |
+| `pnpm test` | 161 dari 161 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 68 dari 68 lulus |
-| `pnpm test:e2e` | 44 dari 44 lulus (22 kasus pada 390 dan 1280 piksel) |
-| 18 berkas `tests/pembanding/` (jawaban API aplikasi Java) | Semua cocok |
-| Data demo dibanding tabel PRD bagian 8 | 134 hari jualan, 19 libur, untung bersih 12.882.500 |
+| `pnpm test:integration` | 116 dari 116 lulus, termasuk 18 berkas pembanding aplikasi Java |
+| `pnpm test:e2e` | 62 dari 62 lulus (31 kasus pada 390 dan 1280 piksel) |
+| Halaman Masuk, Cabang, dan Admin dibanding acuan | Sama, kecuali batas username dan kata sandi yang disengaja (PRD bagian 3) |
+| Hasil build dijalankan Node tanpa Vite, dengan aturan `vercel.json` | Masuk dan membaca cabang berhasil |
 
-Tes integrasi menghapus isi database uji lalu menjalankan semua migrasi dari awal. Kegagalan di tengah penyimpanan diuji dengan pemicu database yang sengaja gagal saat menulis tabel terakhir. Simpanan bersamaan diuji dengan lima simpanan sekaligus.
+| Kasus uji | Hasil lewat aplikasi lokal |
+|---|---|
+| U-01 | Lulus |
+| U-14 | Lulus. Rute `/api/harian` belum ada, jadi diulang pada Milestone 6 |
+| U-19 bagian cabang | Lulus |
+| U-20 | Lulus |
 
-U-04 sampai U-10, U-15, U-16, U-18, U-19, dan U-21 baru diuji pada tingkat layanan. U-01 sampai U-21 lewat aplikasi belum dijalankan karena layarnya belum ada.
+U-04 sampai U-10, U-15, U-16, U-18, U-19 bagian catatan, dan U-21 baru diuji pada tingkat layanan. Kasus lain belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
 
-Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`. Milestone 2 dan 3 tidak mengubah layar.
+Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 4
+
+- **Hanya dua rute Better Auth yang dibuka:** `sign-in/username` dan `sign-out`. Pendaftaran, ganti kata sandi, cek username, dan rute bawaan lain tidak bisa dipanggil dari luar. Data akun yang sedang masuk dibaca lewat `GET /api/saya`.
+- **`/api/sehat` ikut memerlukan sesi**, sesuai aturan AGENTS.md. Tanpa sesi jawabannya 401, dan itu sudah membuktikan bahwa fungsinya hidup.
+- **Sesi diperpanjang paling sering sekali sehari.** Pengguna yang membuka aplikasi minimal sekali dalam 90 hari tidak perlu masuk lagi.
+- **Percobaan masuk dibatasi lima kali per menit** untuk setiap alamat IP, dihitung di database.
+- **Permintaan yang mengubah data ditolak bila datang dari situs lain.** Better Auth hanya memeriksanya saat sudah ada cookie, jadi ditambah pemeriksaan sendiri untuk semua rute.
+- **Akun ditulis langsung ke tabel Better Auth** di dalam transaksi yang sama dengan tabel `admin`, supaya tidak pernah ada setengah akun. Kata sandinya di-hash dengan fungsi milik Better Auth.
+- **`BETTER_AUTH_SECRET` tidak perlu diisi di GitHub Actions**, berbeda dari PRD bagian 11, karena pembuatan akun demo tidak memakainya.
+- **Setelah masuk, halaman yang tadinya dituju langsung dibuka**, sama seperti acuan yang tetap di halaman yang sama.
+- **Pustaka tambahan:** `@vercel/functions`, untuk menutup sambungan database sebelum fungsi dibekukan.
 
 ## Keputusan pada Milestone 3
 
@@ -67,13 +84,11 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 ## Tertunda
 
-- Nama admin dan cabang di kerangka masih data demo dari `src/lib/data-sementara.ts`. Diganti pada Milestone 4 bersama formulir masuk dan penghapusan sesi pada tombol Keluar.
-- `/api/sehat` terbuka tanpa sesi. Isinya hanya `{ "status": "sehat" }`. Perlu diputuskan pada Milestone 4 karena AGENTS.md meminta semua rute selain masuk memeriksa sesi.
+- **Versi online.** Akun Neon dan Vercel serta variabelnya diisi pemilik repo dengan mengikuti [panduan-deploy.md](panduan-deploy.md). Setelah itu, periksa bahwa alamat produksi bisa dipakai masuk. Ini syarat terakhir Milestone 4.
 
 ## Langkah berikutnya
 
-Milestone 4 setelah PR Milestone 3 digabung: Better Auth, halaman masuk, Admin, Cabang, dan versi online pertama. Yang perlu diingat:
+Milestone 5 setelah PR Milestone 4 digabung: halaman Menu dan Kategori beserta rutenya. Yang perlu diingat:
 
-- Layanan melempar `GalatLayanan` dengan status dan pesan. `server/app.ts` perlu mengubahnya menjadi jawaban `{ pesan }`, dan pelanggaran kunci dari PostgreSQL menjadi status 409.
-- Pesan kesalahan Drizzle memuat isi kueri dan nilainya. Jangan dicatat mentah di log produksi.
-- Pemilik repo menyiapkan akun Neon dan Vercel. Nama variabelnya ada di PRD bagian 11.
+- Rute baru ditulis di `server/app.ts` di bawah `periksaSesi`. Tes "setiap rute yang terdaftar menolak" memeriksanya otomatis.
+- Pakai `useData` untuk mengambil data, `Modal` untuk formulir, dan `skemaMenu` serta `skemaKategori` untuk isian.

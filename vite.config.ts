@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { getRequestListener } from '@hono/node-server';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
  * Menjalankan api/index.ts di dalam server Vite saat `pnpm dev`, jadi cukup satu perintah dan satu alamat.
@@ -13,6 +13,10 @@ function apiLokal(): Plugin {
     name: 'api-lokal',
     apply: 'serve',
     configureServer(server) {
+      // Vite hanya memberikan variabel VITE_* ke kode. API memerlukan isi .env.local yang lain lewat process.env.
+      for (const [nama, nilai] of Object.entries(loadEnv(server.config.mode, server.config.root, ''))) {
+        process.env[nama] ??= nilai;
+      }
       server.middlewares.use((req, res, next) => {
         if (!/^\/api(\/|\?|$)/.test(req.url ?? '')) {
           next();

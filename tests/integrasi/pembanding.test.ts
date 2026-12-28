@@ -6,7 +6,9 @@ import { analisisBulan, analisisTahun } from '../../server/layanan/analisis';
 import { cabangAktif } from '../../server/layanan/cabang';
 import { ambilCatatan } from '../../server/layanan/catatan';
 import { buatRekap } from '../../server/layanan/rekap';
-import { daftarAdmin, daftarCabang, daftarKategori, daftarMenu } from '../../server/repositori/master';
+import { daftarAdmin } from '../../server/repositori/admin';
+import { daftarCabang } from '../../server/repositori/cabang';
+import { daftarKategori, daftarMenu } from '../../server/repositori/master';
 import type { Periode } from '../../shared/domain/periode';
 import type { Cabang, CatatanHarian } from '../../shared/kontrak/jawaban';
 import { db } from './alat';
@@ -43,7 +45,7 @@ function catatanAcuan({ diubahPada, pengeluaranLain, ...catatan }: CatatanHarian
 let arp: Cabang;
 
 beforeAll(async () => {
-  await isiDataDemo(db, { izin: 'ya', reset: true });
+  await isiDataDemo(db, { izin: 'ya', sandi: 'sandi-demo', reset: true });
   arp = await cabangAktif(db);
 });
 

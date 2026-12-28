@@ -4,8 +4,11 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint, check, date, index, integer, pgTable, primaryKey, timestamp, unique, uniqueIndex, varchar,
-  type AnyPgColumn,
+  text, type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
+import { user } from './skema-autentikasi.js';
+
+export * from './skema-autentikasi.js';
 
 const rupiah = () => bigint({ mode: 'number' });
 const tanggalUsaha = () => date({ mode: 'string' });
@@ -27,10 +30,11 @@ export const pengaturan = pgTable('pengaturan', {
   upahHarian: bigint('upah_harian', { mode: 'number' }).notNull().default(50_000),
 }, (t) => [check('chk_pengaturan_upah', sql`${t.upahHarian} >= 0`)]);
 
-// Sambungan ke akun Better Auth (id_autentikasi) ditambahkan pada Milestone 4.
+/** Satu admin selalu berpasangan dengan satu pengguna Better Auth. Keduanya ditulis di layanan admin. */
 export const admin = pgTable('admin', {
   username: varchar({ length: 30 }).primaryKey(),
   namaLengkap: varchar('nama_lengkap', { length: 100 }).notNull(),
+  idAutentikasi: text('id_autentikasi').notNull().unique('uk_admin_autentikasi').references(() => user.id, keMaster),
   dibuatPada: timestamp('dibuat_pada', { withTimezone: true, precision: 3 }).notNull().defaultNow(),
 }, (t) => [unikTanpaHurufBesar('uk_admin_username', t.username)]);
 

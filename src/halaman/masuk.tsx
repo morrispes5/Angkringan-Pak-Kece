@@ -1,8 +1,12 @@
-import { Link } from 'react-router';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useLoaderData, useNavigate } from 'react-router';
 import { GambarMenu } from '@/components/gambar-menu';
-import { IkonLampu } from '@/components/ikon';
+import { IkonLampu, IkonPeringatan } from '@/components/ikon';
 import { Lampu } from '@/components/lampu';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { pesanGalat } from '@/lib/api';
+import { masuk } from '@/lib/sesi';
 
 const MAKANAN = ['nasi', 'sate', 'gorengan', 'bacem', 'sosis'];
 
@@ -31,15 +35,87 @@ export function Masuk() {
         </div>
       </section>
       <main className="login-panel">
-        <div className="login-card">
-          <h1>Masuk</h1>
-          {/* SEMENTARA. Formulir nama pengguna dan kata sandi dibuat pada Milestone 4. */}
-          <p className="mb-4 text-muted-foreground">Formulir masuk dikerjakan pada Milestone 4.</p>
-          <Button asChild>
-            <Link to="/beranda">Buka beranda</Link>
-          </Button>
-        </div>
+        <FormulirMasuk />
       </main>
     </div>
+  );
+}
+
+function FormulirMasuk() {
+  const pindah = useNavigate();
+  const [pesan, setPesan] = useState(useLoaderData<string>());
+  const [memeriksa, setMemeriksa] = useState(false);
+  const [terlihat, setTerlihat] = useState(false);
+  const username = useRef<HTMLInputElement>(null);
+  const password = useRef<HTMLInputElement>(null);
+
+  useEffect(() => username.current?.focus(), []);
+
+  async function kirim(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const kotakSandi = password.current;
+    const nama = username.current?.value.trim();
+    if (!nama || !kotakSandi?.value) {
+      setPesan('Username dan password wajib diisi.');
+      return;
+    }
+    setMemeriksa(true);
+    try {
+      const tujuan = await masuk(nama, kotakSandi.value);
+      await pindah(tujuan, { replace: true });
+    } catch (galat) {
+      setMemeriksa(false);
+      kotakSandi.value = '';
+      kotakSandi.focus();
+      setPesan(pesanGalat(galat));
+    }
+  }
+
+  return (
+    <form className="login-card" noValidate onSubmit={kirim}>
+      <h1>Masuk</h1>
+      {pesan && (
+        <div className="alert alert-error" role="alert">
+          <IkonPeringatan />
+          <span>{pesan}</span>
+        </div>
+      )}
+      <div className="field">
+        <label htmlFor="login-username">Username</label>
+        <Input
+          ref={username}
+          id="login-username"
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+        />
+      </div>
+      <div className="field">
+        <label htmlFor="login-password">Password</label>
+        <div className="password-wrap">
+          <Input
+            ref={password}
+            id="login-password"
+            name="password"
+            type={terlihat ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            className="password-toggle"
+            aria-label={terlihat ? 'Sembunyikan password' : 'Tampilkan password'}
+            onClick={() => setTerlihat(!terlihat)}
+          >
+            {terlihat ? 'Sembunyi' : 'Lihat'}
+          </button>
+        </div>
+      </div>
+      <Button type="submit" disabled={memeriksa}>
+        {memeriksa ? 'Memeriksa...' : 'Masuk'}
+      </Button>
+    </form>
   );
 }

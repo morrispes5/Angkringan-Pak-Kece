@@ -1,0 +1,55 @@
+# Mengisi database demo dari tab Actions. Tidak pernah berjalan sendiri.
+# Yang diperlukan ada di docs/panduan-deploy.md.
+name: Data demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      tindakan:
+        description: Apa yang dilakukan?
+        type: choice
+        required: true
+        default: Isi database yang masih kosong
+        options:
+          - Isi database yang masih kosong
+          - HAPUS SEMUA ISI database, lalu isi ulang
+      konfirmasi:
+        description: Khusus hapus semua isi, ketik HAPUS
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-demo
+
+jobs:
+  isi:
+    name: ${{ inputs.tindakan }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Periksa konfirmasi
+        if: startsWith(inputs.tindakan, 'HAPUS') && inputs.konfirmasi != 'HAPUS'
+        run: |
+          echo "::error::Ketik HAPUS pada kolom konfirmasi untuk menghapus semua isi database."
+          exit 1
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Buat tabel yang belum ada
+        run: pnpm db:migrasi
+        env:
+          DATABASE_URL_MIGRASI: ${{ secrets.DATABASE_URL_MIGRASI }}
+      - name: Isi data demo
+        run: pnpm db:data-demo $PILIHAN
+        env:
+          PILIHAN: ${{ startsWith(inputs.tindakan, 'HAPUS') && '--reset' || '' }}
+          DATABASE_URL_MIGRASI: ${{ secrets.DATABASE_URL_MIGRASI }}
+          SANDI_AKUN_DEMO: ${{ secrets.SANDI_AKUN_DEMO }}
+          IZINKAN_DATA_DEMO: ${{ vars.IZINKAN_DATA_DEMO }}
