@@ -11,8 +11,8 @@ Terakhir diperbarui: 28 Desember 2026.
 | 5. Data menu | Selesai, PR #6 digabung 28 Desember 2026 |
 | 6. Catat Harian | Selesai, PR #7 digabung 28 Desember 2026 |
 | 7. Beranda, rekap, dan CSV | Selesai, PR #8 digabung 28 Desember 2026. Membuka CSV di Excel menunggu pemilik repo |
-| 8. Analisis dan Tutorial | Selesai dikerjakan, menunggu PR digabung |
-| 9. Uji menyeluruh | Belum dimulai |
+| 8. Analisis dan Tutorial | Selesai, PR #9 digabung 28 Desember 2026. Belum tampil di versi online, lihat "Tertunda" |
+| 9. Uji menyeluruh | Selesai dikerjakan, menunggu PR digabung. U-17 menunggu dibuka di Excel |
 | 10. Uji pengelola, rilis, dan bahan laporan | Belum dimulai |
 
 ## Hasil tes terakhir
@@ -22,10 +22,10 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | Pemeriksaan | Hasil |
 |---|---|
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
-| `pnpm test` | 185 dari 185 lulus |
+| `pnpm test` | 186 dari 186 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
 | `pnpm test:integration` | 156 dari 156 lulus, termasuk 18 berkas pembanding aplikasi Java dan isi CSV terhadap 9 di antaranya |
-| `pnpm test:e2e` | 136 dari 136 lulus (68 kasus pada 390 dan 1280 piksel) |
+| `pnpm test:e2e` | 144 dari 144 lulus (72 kasus pada 390 dan 1280 piksel) |
 | Semua halaman dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
 
 Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Milestone 4:
@@ -38,22 +38,16 @@ Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Mil
 | Masuk dengan akun yang tidak ada | Ditolak dengan pesan yang benar |
 | Masuk dengan akun demo | Berhasil, dilakukan pemilik repo pada 28 Desember 2026. Di database tercatat satu sesi `admin` yang berlaku 90 hari |
 
-| Kasus uji | Hasil lewat aplikasi lokal, 390 dan 1280 piksel |
-|---|---|
-| U-01, U-02 | Lulus |
-| U-03 sampai U-08 | Lulus |
-| U-09, U-10 | Lulus |
-| U-14 | Lulus, diulang setelah rute `/api/harian` ada |
-| U-15 | Lulus. Lima tanggal, masing-masing satu catatan utuh |
-| U-16 | Lulus |
-| U-17 | Sebagian. Keempat berkas berisi angka yang sama dengan layar dan dengan aplikasi Java, dan terbuka rapi di LibreOffice. **Belum dibuka di Microsoft Excel** |
-| U-18 | Lulus |
-| U-19, U-20 | Lulus |
-| U-21 | Lulus. Catatannya disimpan lewat layanan dengan jam tes 4 Januari 2027, karena tanggalnya belum terjadi |
-
-U-12 dan U-13 belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
+Hasil U-01 sampai U-21, metrik, keamanan, dan cacat yang ditemukan ada di [docs/tests/hasil-uji.md](tests/hasil-uji.md).
 
 Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 9
+
+- **"Buang isian" yang ikut menyimpan diperbaiki** di modal, di formulir, dan di pengambil data. Rinciannya di hasil uji.
+- **Formulir tidak boleh ditaruh di dalam formulir lain**, termasuk lewat portal. Modal sekarang menghentikan `submit`-nya sendiri supaya aman di mana pun dipasang.
+- **Peringatan `esbuild` dari `drizzle-kit` dibiarkan.** Hanya dipakai saat membuat migrasi di komputer pengembang.
+- **Setelah PR digabung, branch kerja tidak langsung didorong ulang.** Commit yang sama di dua branch tampaknya membuat Vercel melewatkan deployment production.
 
 ## Keputusan pada Milestone 8
 
@@ -138,11 +132,11 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 ## Tertunda
 
 - **Membuka CSV di Microsoft Excel (U-17).** Excel tidak tersedia di tempat tes ini, jadi perlu dicoba pemilik repo: unduh rekap mingguan dari versi online, buka di Excel, lalu pastikan kolomnya terpisah dan baris TOTAL sama dengan layar.
+- **Versi online masih Milestone 7.** Setelah PR #9 digabung, hanya deployment pratinjau yang dibuat. Merge berikutnya membawa Milestone 8 dan 9 sekaligus. Bila belum berubah juga, langkahnya ada di `docs/panduan-deploy.md`.
 
 ## Langkah berikutnya
 
-Milestone 9 setelah PR Milestone 8 digabung: uji menyeluruh. Yang perlu diingat:
+Milestone 10 setelah PR Milestone 9 digabung: uji pengelola, rilis, dan bahan laporan. Yang perlu diingat:
 
-- `docs/tests/hasil-uji.md` belum ada. Isinya hasil U-01 sampai U-21 dari pengujian sungguhan.
-- U-13 (rekap 365 hari sepuluh kali) perlu dijalankan juga di versi online.
-- U-12 hanya boleh diisi dari pengujian dengan pengelola sungguhan (Milestone 10).
+- U-12 dan M2 hanya boleh diisi dari pengujian dengan pengelola sungguhan, memakai ponsel dan versi online.
+- Pastikan dulu versi online sudah menampilkan halaman Analisis dan Tutorial.
