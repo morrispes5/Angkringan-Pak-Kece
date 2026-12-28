@@ -64,3 +64,17 @@ test('kartu dan tautan menuju Analisis, dan halaman tidak melebar keluar layar',
   await kartu(page, 'Bulan ini').click();
   await expect(page).toHaveURL(/\/analisis$/);
 });
+
+test('grafik tidak keluar dari kartunya di ponsel selebar 360 piksel', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('pakkece.cabang', 'ARP'));
+  for (const alamat of ['/beranda', '/analisis?bulan=2026-11']) {
+    await page.goto(alamat);
+    await expect(page.locator('.chart .bar').first()).toBeVisible();
+    const lebih = await page.locator('.chart').evaluateAll((semua) => semua.map((g) => {
+      const kotak = g.closest('.chart-box');
+      return Math.round(g.getBoundingClientRect().right - (kotak?.getBoundingClientRect().right ?? 0));
+    }));
+    for (const l of lebih) expect(l).toBeLessThanOrEqual(0);
+  }
+});

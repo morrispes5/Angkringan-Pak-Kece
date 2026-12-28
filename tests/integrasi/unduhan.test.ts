@@ -186,7 +186,7 @@ describe('penandaan dan asal angka', () => {
     expect(berkas.judul).toBe('ANALISIS NOVEMBER 2026 - ANGKRINGAN PAK KECE');
     expect(berkas.tabel.B.slice(0, 4).map((b) => [b.Tanggal, b.Status, b.Tanda])).toEqual([
       ['Min, 1 Nov 2026', 'Jualan', 'PALING UNTUNG'], ['Sen, 2 Nov 2026', 'Libur', 'LIBUR'],
-      ['Sel, 3 Nov 2026', 'Jualan', 'PALING SEPI + RUGI'], ['Rab, 4 Nov 2026', 'Belum dicatat', 'BELUM DICATAT'],
+      ['Sel, 3 Nov 2026', 'Jualan', 'PALING SEPI + RUGI'], ['Rab, 4 Nov 2026', 'Belum ada catatan', 'BELUM ADA CATATAN'],
     ]);
     expect(berkas.hasil).toMatchObject({ 'UNTUNG BERSIH': '-1000', 'Rata-rata sehari': '-500', 'Bulan lalu': '28000', 'Naik atau turun': '-29000' });
     expect(berkas.bagian.A).toContainEqual(['Paling sepi (Selasa, 3 November 2026)', '-29000']);

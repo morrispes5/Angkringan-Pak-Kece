@@ -86,6 +86,19 @@ it('/api/analisis: tahun, bulan, dan CSV-nya', async () => {
   expect((await minta('/analisis/csv?bulan=2026-13')).status).toBe(400);
 });
 
+it('teks dengan karakter kosong ditolak rapi, bukan menjadi kesalahan server', async () => {
+  for (const [metode, jalur, isi] of [
+    ['POST', '/kategori', { namaKategori: 'a\u0000b' }], ['DELETE', '/menu/%00', undefined],
+    ['PUT', '/harian', { ...contoh(hariIni()), pengeluaranLain: [{ keterangan: '\u0000', nominal: 1 }] }],
+  ] as const) {
+    const jawaban = await app.request(`${ALAMAT}/api${jalur}`, {
+      method: metode, headers: { cookie: kuki, origin: ALAMAT, 'content-type': 'application/json' }, body: isi && JSON.stringify(isi),
+    });
+    expect([jawaban.status, await jawaban.json()], jalur)
+      .toEqual([400, { pesan: 'Format data tidak valid. Periksa kembali isian angka, tanggal, dan JSON.' }]);
+  }
+});
+
 it('tanpa sesi semuanya ditolak', async () => {
   kuki = '';
   for (const jalur of ['/beranda', '/rekap', '/rekap/csv', '/analisis', '/analisis/bulan', '/analisis/csv']) expect((await minta(jalur)).status).toBe(401);

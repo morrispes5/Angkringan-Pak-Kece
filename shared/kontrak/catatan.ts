@@ -1,6 +1,6 @@
 // Isi formulir Catat Harian (PUT /api/harian).
 import { z } from 'zod';
-import { isian, porsi, tanggalIsian, uang } from './dasar.js';
+import { isian, porsi, tanggalIsian, teksWajib, uang } from './dasar.js';
 
 const menuDibawa = isian({
   kodeMenu: z.string('Kode menu wajib diisi').trim().min(1, 'Kode menu wajib diisi').toUpperCase(),
@@ -30,9 +30,7 @@ const daftarMenu = z.array(menuDibawa, 'Isi minimal satu menu').min(1, 'Isi mini
   });
 
 const pengeluaranLain = isian({
-  // Sama seperti acuan, keterangan yang kosong menjadi "Pengeluaran lain".
-  keterangan: z.string('Format keterangan tidak valid').trim().max(100, 'Keterangan maksimal 100 karakter')
-    .transform((teks) => teks || 'Pengeluaran lain'),
+  keterangan: teksWajib('Tulis untuk apa', 100, 'Keterangan maksimal 100 karakter'),
   nominal: uang('nominal').min(1, 'Nominal harus lebih dari 0'),
 });
 

@@ -1,6 +1,6 @@
 // Mengubah kesalahan menjadi jawaban { pesan, kesalahan } dan mencatatnya tanpa data pengguna.
 import type { Context } from 'hono';
-import type { JawabanKesalahan } from '../shared/kontrak/dasar.js';
+import { PESAN_FORMAT, type JawabanKesalahan } from '../shared/kontrak/dasar.js';
 import { GalatLayanan } from './layanan/galat.js';
 
 export const PESAN_GALAT_SERVER = 'Terjadi kesalahan pada server. Silakan coba lagi.';
@@ -17,7 +17,10 @@ export function jawabGalat(galat: Error, c: Context): Response {
     const { message: pesan, kesalahan } = galat;
     return c.json<JawabanKesalahan>(kesalahan ? { pesan, kesalahan } : { pesan }, galat.status);
   }
-  const pesan = PESAN_DATABASE[kodeDatabase(galat) ?? ''];
+  const kode = kodeDatabase(galat) ?? '';
+  // Teks yang tidak bisa disimpan PostgreSQL, misalnya berisi karakter kosong (U+0000).
+  if (kode === '22021') return c.json<JawabanKesalahan>({ pesan: PESAN_FORMAT }, 400);
+  const pesan = PESAN_DATABASE[kode];
   if (pesan) return c.json<JawabanKesalahan>({ pesan }, 409);
   catatGalat(galat);
   return c.json<JawabanKesalahan>({ pesan: PESAN_GALAT_SERVER }, 500);

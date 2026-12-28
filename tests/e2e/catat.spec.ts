@@ -381,6 +381,39 @@ test('pindah tanggal selagi menyimpan: jawaban yang datang belakangan tidak meng
   await expect(lencana(page)).toHaveText('Belum dicatat');
 });
 
+test('menyimpan lewat tengah malam: layar tetap di hari yang diisi', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  const hari = hariIni();
+  await page.clock.install({ time: new Date(`${hari}T23:57:00+07:00`) });
+  await page.addInitScript((kode) => localStorage.setItem('pakkece.cabang', kode), tempat.cabang);
+  await page.goto('/catat');
+  await porsi(page, 'Bawa', tempat.sate).fill('40');
+  await page.clock.setFixedTime(new Date(`${tambahHari(hari, 1)}T00:06:00+07:00`));
+  await porsi(page, 'Sisa', tempat.sate).fill('10');
+  await tombolSimpan(page).click();
+  await expect(lencana(page)).toHaveText('Tersimpan');
+  await expect(page.getByLabel('Pilih tanggal')).toHaveValue(hari);
+  await expect(porsi(page, 'Sisa', tempat.sate)).toHaveValue('10');
+  expect((await catatanDi(request, tempat.cabang, hari)).ringkasan.laku).toBe(30);
+  // Menekan menu Catat Harian lagi membuka hari yang baru.
+  await page.getByRole('link', { name: 'Catat Harian' }).click();
+  await expect(page.getByLabel('Pilih tanggal')).toHaveValue(tambahHari(hari, 1));
+  await expect(lencana(page)).toHaveText('Belum dicatat');
+});
+
+test('pengeluaran lain tanpa keterangan diminta dilengkapi', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  await buka(page, tempat, '2025-04-11');
+  await isiContoh(page, tempat);
+  await uang(page, 'Untuk apa').fill(' ');
+  await tombolSimpan(page).click();
+  await expect(page.getByText('Tulis untuk apa').first()).toBeVisible();
+  await expect(uang(page, 'Untuk apa')).toBeFocused();
+  expect(await jumlahHari(request, tempat.cabang)).toBe(0);
+  await uang(page, 'Untuk apa').fill('Arang');
+  await simpan(page, 'Rp28.000');
+});
+
 test('catatan yang diubah perangkat lain tidak tertimpa', async ({ page, request, browser }, info) => {
   const tempat = await siapkan(request, info);
   await buka(page, tempat, '2025-04-01');

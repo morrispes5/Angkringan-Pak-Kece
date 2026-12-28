@@ -8,7 +8,6 @@ import type { PropertiGrafik } from './grafik';
 
 const ATAS = 26;
 const SAMPING = 8;
-const LEBAR_TERKECIL = 300;
 
 export default function GrafikBatang({ data, tinggi, tampilNilai = true }: PropertiGrafik) {
   const wadah = useRef<HTMLDivElement>(null);
@@ -17,7 +16,7 @@ export default function GrafikBatang({ data, tinggi, tampilNilai = true }: Prope
   useEffect(() => {
     const el = wadah.current;
     if (!el) return;
-    const pengamat = new ResizeObserver(() => setLebar(Math.max(LEBAR_TERKECIL, Math.round(el.clientWidth))));
+    const pengamat = new ResizeObserver(() => setLebar(Math.round(el.clientWidth)));
     pengamat.observe(el);
     return () => pengamat.disconnect();
   }, []);

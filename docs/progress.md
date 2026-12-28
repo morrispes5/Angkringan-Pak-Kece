@@ -11,9 +11,9 @@ Terakhir diperbarui: 28 Desember 2026.
 | 5. Data menu | Selesai, PR #6 digabung 28 Desember 2026 |
 | 6. Catat Harian | Selesai, PR #7 digabung 28 Desember 2026 |
 | 7. Beranda, rekap, dan CSV | Selesai, PR #8 digabung 28 Desember 2026. Membuka CSV di Excel menunggu pemilik repo |
-| 8. Analisis dan Tutorial | Selesai, PR #9 digabung 28 Desember 2026. Belum tampil di versi online, lihat "Tertunda" |
-| 9. Uji menyeluruh | Selesai dikerjakan, menunggu PR digabung. U-17 menunggu dibuka di Excel |
-| 10. Uji pengelola, rilis, dan bahan laporan | Belum dimulai |
+| 8. Analisis dan Tutorial | Selesai, PR #9 digabung 28 Desember 2026 |
+| 9. Uji menyeluruh | Selesai, PR #10 digabung 28 Desember 2026. U-17 menunggu dibuka di Excel |
+| 10. Uji pengelola, rilis, dan bahan laporan | Bagian agent selesai di PR #11 dan dirilis sebagai `v1.0.0`. U-12 dan U-17 menunggu pemilik repo |
 
 ## Hasil tes terakhir
 
@@ -24,11 +24,11 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
 | `pnpm test` | 186 dari 186 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 156 dari 156 lulus, termasuk 18 berkas pembanding aplikasi Java dan isi CSV terhadap 9 di antaranya |
-| `pnpm test:e2e` | 144 dari 144 lulus (72 kasus pada 390 dan 1280 piksel) |
+| `pnpm test:integration` | 160 dari 160 lulus, termasuk 18 berkas pembanding aplikasi Java dan isi CSV terhadap 9 di antaranya |
+| `pnpm test:e2e` | 150 dari 150 lulus (75 kasus pada 390 dan 1280 piksel) |
 | Semua halaman dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
 
-Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Milestone 4:
+Versi online di https://angkringan-pak-kece.vercel.app diperbarui otomatis setiap PR digabung ke `main`. Pemeriksaan lengkapnya dilakukan pada Milestone 4, dan keamanannya diulang pada Milestone 9:
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -41,6 +41,14 @@ Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Mil
 Hasil U-01 sampai U-21, metrik, keamanan, dan cacat yang ditemukan ada di [docs/tests/hasil-uji.md](tests/hasil-uji.md).
 
 Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 10
+
+- **Laporan tim dicocokkan dengan kode.** Hasilnya di `docs/untuk-laporan.md`. Dokumen laporannya tidak diubah.
+- **Keterangan pengeluaran lain wajib diisi**, mengikuti laporan 3.5. Sebelumnya mengikuti acuan.
+- **"Belum ada catatan"** dipakai di tabel harian, grafik, dan CSV. Tulisan "Belum dicatat" tetap dipakai di Beranda dan Catat Harian, sesuai PRD.
+- **Tanggal bawaan Catat Harian dikunci saat halaman dibuka**, dan diperbarui saat menunya ditekan lagi.
+- **Rekap tidak diubah mengikuti Gambar 3.3 laporan**, karena PRD memilih susunan aplikasi acuan. Yang disarankan berubah adalah gambarnya.
 
 ## Keputusan pada Milestone 9
 
@@ -132,11 +140,10 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 ## Tertunda
 
 - **Membuka CSV di Microsoft Excel (U-17).** Excel tidak tersedia di tempat tes ini, jadi perlu dicoba pemilik repo: unduh rekap mingguan dari versi online, buka di Excel, lalu pastikan kolomnya terpisah dan baris TOTAL sama dengan layar.
-- **Versi online masih Milestone 7.** Setelah PR #9 digabung, hanya deployment pratinjau yang dibuat. Merge berikutnya membawa Milestone 8 dan 9 sekaligus. Bila belum berubah juga, langkahnya ada di `docs/panduan-deploy.md`.
+- **U-12 dan M2.** Perlu pengujian dengan pengelola sungguhan. Lembarnya di `docs/tests/lembar-uji-pengelola.md`.
 
 ## Langkah berikutnya
 
-Milestone 10 setelah PR Milestone 9 digabung: uji pengelola, rilis, dan bahan laporan. Yang perlu diingat:
-
-- U-12 dan M2 hanya boleh diisi dari pengujian dengan pengelola sungguhan, memakai ponsel dan versi online.
-- Pastikan dulu versi online sudah menampilkan halaman Analisis dan Tutorial.
+1. Pemilik repo membuka CSV di Excel (U-17) dan menguji bersama pengelola (U-12).
+2. Tim memperbarui laporan memakai `docs/untuk-laporan.md`.
+3. Bila ada temuan dari kedua uji itu, perbaiki lalu rilis `v1.0.1`.

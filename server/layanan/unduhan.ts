@@ -110,7 +110,7 @@ export async function unduhAnalisis(db: Database, cabang: Cabang, bulan: string,
   });
   const periksa = periksaSilang(a.total, menu, a.rincianPengeluaran, a.hari.map((h) => h.ringkasan));
   periksa.push({
-    apa: 'Hari jualan + Libur + Belum dicatat = hari di bulan ini',
+    apa: 'Hari jualan + Libur + Belum ada catatan = hari di bulan',
     kiri: a.hariJualan + a.hariLibur + a.hari.filter((h) => h.status === 'NANTI').length,
     kanan: Number(a.sampai.slice(8)),
   });
@@ -152,7 +152,7 @@ const JUDUL_PERIODE: Record<Periode, string> = { harian: 'Tanggal', mingguan: 'M
 const RINCIAN_PERIODE: Record<Periode, string> = {
   harian: 'PER TANGGAL', mingguan: 'PER MINGGU', bulanan: 'PER BULAN', tahunan: 'PER TAHUN',
 };
-const STATUS: Record<HariAnalisis['status'], string> = { JUALAN: 'Jualan', LIBUR: 'Libur', NANTI: 'Belum dicatat' };
+const STATUS: Record<HariAnalisis['status'], string> = { JUALAN: 'Jualan', LIBUR: 'Libur', NANTI: 'Belum ada catatan' };
 
 /** Tanpa kata depan, Excel mengubah "November 2026" menjadi tanggal "Nov-26". */
 function labelTeks(periode: Periode, label: string): string {
@@ -356,7 +356,7 @@ const ARTI: Record<string, string> = {
   'PALING UNTUNG': 'untung bersih tertinggi bulan ini',
   'PALING SEPI': 'untung bersih terendah bulan ini',
   LIBUR: 'tidak jualan, tidak dibayar upah',
-  'BELUM DICATAT': 'belum ada catatan, tidak dihitung libur',
+  'BELUM ADA CATATAN': 'tidak dihitung sebagai libur',
 };
 
 /** Hanya tanda yang muncul di berkas itu, supaya daftarnya pendek. */
@@ -392,7 +392,7 @@ function tandaiRekap(r: Ringkasan, periode: Periode, mulai: string, akhir: strin
 
 function tandaiHari(h: HariAnalisis, { hariTerbaik, hariTerendah }: AnalisisBulan) {
   if (h.status === 'LIBUR') return { tanda: ['LIBUR'], keterangan: ['Libur, tidak jualan'] };
-  if (h.status === 'NANTI') return { tanda: ['BELUM DICATAT'], keterangan: ['Belum dicatat'] };
+  if (h.status === 'NANTI') return { tanda: ['BELUM ADA CATATAN'], keterangan: ['Belum ada catatan'] };
   const tanda: string[] = [];
   const keterangan: string[] = [];
   if (h.tanggal === hariTerbaik?.tanggal) tanda.push('PALING UNTUNG');

@@ -86,9 +86,7 @@ describe('catatan harian', () => {
   it('memeriksa tiap baris pengeluaran lain', () => {
     const pengeluaranLain = [{ keterangan: ' ', nominal: 5000 }, { keterangan: 'Parkir', nominal: 0 }];
     expect(tolak(skema, { ...CONTOH, pengeluaranLain })?.kesalahan)
-      .toEqual({ 'pengeluaranLain[1].nominal': 'Nominal harus lebih dari 0' });
-    expect(skema.parse({ ...CONTOH, pengeluaranLain: pengeluaranLain.slice(0, 1) }).pengeluaranLain)
-      .toEqual([{ keterangan: 'Pengeluaran lain', nominal: 5000 }]);
+      .toEqual({ 'pengeluaranLain[0].keterangan': 'Tulis untuk apa', 'pengeluaranLain[1].nominal': 'Nominal harus lebih dari 0' });
   });
 });
 

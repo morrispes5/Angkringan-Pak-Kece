@@ -47,7 +47,7 @@ export function TabelHarian({ data: d }: { data: AnalisisBulan }) {
                     <td className="c num">{tanggalKe}</td>
                     <td>{hari}</td>
                     <td colSpan={menu.length + 5} className="ket">
-                      {libur ? 'Libur, tidak jualan' : tanggal === hariIni() ? 'Hari ini, belum dicatat' : 'Belum dicatat'}
+                      {libur ? 'Libur, tidak jualan' : tanggal === hariIni() ? 'Hari ini, belum dicatat' : 'Belum ada catatan'}
                     </td>
                   </tr>
                 );
