@@ -1,0 +1,34 @@
+/* Kelas Tailwind hanya dicari di src/, bukan di dokumen atau tes. */
+@import 'tailwindcss' source('../');
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
+@import './tema.css';
+/* Lapisan components kalah dari kelas utilitas Tailwind, jadi komponen tetap bisa disesuaikan per halaman. */
+@import './app.css' layer(components);
+
+/* Nama warna yang dikenal Tailwind dan shadcn/ui, semuanya menunjuk ke tema.css. */
+@theme inline {
+  --font-sans: var(--font);
+
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--putih);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-2);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--accent-2);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--accent);
+}

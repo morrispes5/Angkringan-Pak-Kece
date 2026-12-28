@@ -1,0 +1,5 @@
+# Versi ditulis persis supaya semua mesin memasang paket yang sama.
+savePrefix: ''
+# esbuild hanya dipakai drizzle-kit dan berjalan normal tanpa skrip pasangnya.
+ignoredBuiltDependencies:
+  - esbuild

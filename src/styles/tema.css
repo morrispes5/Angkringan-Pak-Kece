@@ -1,0 +1,195 @@
+/*
+ * Satu-satunya tempat warna. Komponen dan grafik hanya memakai variabel di sini.
+ *
+ * Ganti palet lewat atribut data-tema di index.html:
+ *   data-tema="baru"   warna aplikasi baru (bawaan)
+ *   data-tema="acuan"  warna aplikasi Java, dipakai untuk membandingkan tampilan
+ *
+ * Kedua palet harus punya daftar variabel yang sama. tests/unit/tema.test.ts memeriksanya.
+ * Pengecualian: warna gambar menu dan lampu ikut gambarnya, dan favicon.svg tidak bisa membaca variabel.
+ */
+
+/* ---------- Sama di kedua palet ---------- */
+:root {
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --side-w: 248px;
+  --mobile-nav-h: 64px;
+
+  --surface: #ffffff;
+  --putih: #ffffff;
+  --putih-10: rgba(255, 255, 255, 0.1);
+  --putih-14: rgba(255, 255, 255, 0.14);
+  --putih-22: rgba(255, 255, 255, 0.22);
+
+  /* Untung, rugi, info */
+  --ok: #23884f;
+  --ok-soft: #e3f4ea;
+  --ok-teks: #1b6b3e;
+  --danger: #c63d2f;
+  --danger-soft: #fce8e5;
+  --danger-teks: #8e2a20;
+  --danger-garis: #f2c3bd;
+  --info: #2f6fa8;
+  --info-soft: #e8f0f8;
+  --info-teks: #234e75;
+  --unduh: #1e7145;
+  --unduh-2: #185c38;
+
+  /* Versi terang untuk latar gelap */
+  --gelap-ok: #7fe0a6;
+  --gelap-rugi: #ff9a8c;
+  --gelap-info: #9cc7f0;
+
+  --grafik-rugi: #e9897e;
+
+  /* Penanda hari terbaik dan terendah di tabel analisis */
+  --terbaik: #eaf6ee;
+  --terbaik-tanda: #ddf1e4;
+  --terbaik-garis: #a9d9b9;
+  --terendah: #fdf0e9;
+  --terendah-tanda: #fbe6dc;
+  --terendah-garis: #f0bfa8;
+}
+
+/* ---------- Palet baru ---------- */
+:root,
+[data-tema='baru'] {
+  --bg: #f4f8f9;
+  --surface-2: #e8f0f2;
+  --surface-3: #d8e5e9;
+  --line: #d9e5e8;
+  --line-halus: #e6eef1;
+  --line-nol: #a9bec5;
+
+  --ink: #12262d;
+  --text: #1e3239;
+  --text-2: #4f646c;
+  --muted: #5f757d;
+  --contoh-isian: #6b7f87;
+  --contoh-jumlah: #b7c8ce;
+  --angka-langkah: #dfebee;
+
+  --accent: #0e6e83;
+  --accent-2: #0a5667;
+  --accent-soft: #ddf0f4;
+  --accent-terang: #4fc3d9;
+  --accent-garis: #93cbd8;
+  --accent-garis-2: #bfe1e9;
+  --accent-garis-3: #b4d2da;
+  --accent-garis-4: #a9d3dd;
+  --accent-cincin: rgba(14, 110, 131, 0.12);
+
+  --dark: #10242b;
+  --dark-2: #1b343d;
+  --dark-3: #234049;
+  --dark-cahaya: #1f4a57;
+  --dark-garis: #2d4a54;
+  --dark-garis-2: #263f48;
+  --dark-garis-3: #35535e;
+  --dark-teks: #e3eef1;
+  --dark-teks-2: #bfd0d6;
+  --dark-teks-3: #cbdade;
+  --dark-teks-4: #c6d8de;
+  --dark-teks-5: #dfecf0;
+  --dark-muted: #9db3bb;
+  --dark-muted-2: #8fa6ae;
+  --dark-sorot: #c4ecf5;
+  --dark-sorot-2: #8fddee;
+
+  --tabel-kepala: #f7fafb;
+  --tabel-genap: #f8fbfc;
+  --tabel-sorot: #f1f8fa;
+  --kartu-sorot: #f8fcfd;
+  --lembar-kepala: #0c6275;
+  --lembar-kepala-garis: #0a5364;
+
+  --grafik-batang: #8cc6d3;
+
+  --libur: #edf2f4;
+  --libur-teks: #6b8089;
+  --libur-tanda: #dce4e7;
+  --nanti: #f9fbfc;
+  --nanti-teks: #8ca0a8;
+
+  --kerangka-muat: #e6eef1;
+  --kerangka-muat-2: #f2f7f8;
+
+  --tirai: rgba(9, 22, 27, 0.45);
+  --shadow: 0 1px 2px rgba(15, 40, 48, 0.04), 0 6px 20px rgba(15, 40, 48, 0.05);
+  --shadow-tab: 0 1px 4px rgba(15, 40, 48, 0.12);
+  --shadow-bilah: 0 12px 32px rgba(16, 36, 43, 0.28);
+  --shadow-modal: 0 24px 60px rgba(9, 22, 27, 0.3);
+  --shadow-toast: 0 12px 32px rgba(9, 22, 27, 0.3);
+}
+
+/* ---------- Palet acuan ---------- */
+[data-tema='acuan'] {
+  --bg: #faf6f1;
+  --surface-2: #f5eee6;
+  --surface-3: #ede2d5;
+  --line: #ede4d9;
+  --line-halus: #f3ece3;
+  --line-nol: #cbb9a6;
+
+  --ink: #1f1915;
+  --text: #2b241f;
+  --text-2: #6f645a;
+  --muted: #9a8e83;
+  --contoh-isian: #757575;
+  --contoh-jumlah: #d5cabe;
+  --angka-langkah: #f1e5d8;
+
+  --accent: #e2700e;
+  --accent-2: #c95f06;
+  --accent-soft: #fdeedd;
+  --accent-terang: #e2700e;
+  --accent-garis: #f3c99e;
+  --accent-garis-2: #f6d6b4;
+  --accent-garis-3: #e3cdb6;
+  --accent-garis-4: #f0c9a0;
+  --accent-cincin: rgba(226, 112, 14, 0.12);
+
+  --dark: #221b16;
+  --dark-2: #30271f;
+  --dark-3: #3a2e26;
+  --dark-cahaya: #4a3626;
+  --dark-garis: #43372d;
+  --dark-garis-2: #3a3028;
+  --dark-garis-3: #4a3d33;
+  --dark-teks: #efe6dc;
+  --dark-teks-2: #cfc3b6;
+  --dark-teks-3: #d8ccbf;
+  --dark-teks-4: #d8c9b8;
+  --dark-teks-5: #f1e6da;
+  --dark-muted: #b5a898;
+  --dark-muted-2: #a99c8e;
+  --dark-sorot: #ffd9b0;
+  --dark-sorot-2: #ffc88f;
+
+  --tabel-kepala: #fcf9f5;
+  --tabel-genap: #fdfaf6;
+  --tabel-sorot: #fcf7f1;
+  --kartu-sorot: #fffbf6;
+  --lembar-kepala: #d9620b;
+  --lembar-kepala-garis: #c55708;
+
+  --grafik-batang: #f2b37a;
+
+  --libur: #f1eeea;
+  --libur-teks: #9a8f84;
+  --libur-tanda: #e6e1da;
+  --nanti: #fbfaf8;
+  --nanti-teks: #b5aca2;
+
+  --kerangka-muat: #f2ebe3;
+  --kerangka-muat-2: #f8f3ee;
+
+  --tirai: rgba(28, 20, 14, 0.45);
+  --shadow: 0 1px 2px rgba(48, 30, 15, 0.04), 0 6px 20px rgba(48, 30, 15, 0.05);
+  --shadow-tab: 0 1px 4px rgba(48, 30, 15, 0.12);
+  --shadow-bilah: 0 12px 32px rgba(34, 27, 22, 0.28);
+  --shadow-modal: 0 24px 60px rgba(28, 20, 14, 0.3);
+  --shadow-toast: 0 12px 32px rgba(28, 20, 14, 0.3);
+}
