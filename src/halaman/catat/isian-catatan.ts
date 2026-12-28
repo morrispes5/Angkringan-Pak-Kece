@@ -124,7 +124,9 @@ export function periksaIsian({ menu }: Hitungan, isi: IsiFormulir): Kesalahan {
     if (keadaan === 'belum') kesalahan[`sisa:${kode}`] = PESAN_SISA_KOSONG;
   }
   for (const baris of isi.biaya) {
-    if (barisTerisi(baris) && keAngka(baris.nominal) === 0) kesalahan[`nominal:${baris.id}`] = 'Nominal wajib diisi';
+    if (!barisTerisi(baris)) continue;
+    if (keAngka(baris.nominal) === 0) kesalahan[`nominal:${baris.id}`] = 'Nominal wajib diisi';
+    if (baris.keterangan.trim() === '') kesalahan[`keterangan:${baris.id}`] = 'Tulis untuk apa';
   }
   return kesalahan;
 }

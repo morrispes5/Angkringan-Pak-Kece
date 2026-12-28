@@ -41,7 +41,7 @@ test('U-21: 1 dan 3 Januari 2027', async ({ page, request }, info) => {
   await expect(kartu(page, 'Rata-rata sehari')).toContainText('Rp28.000');
   await expect(tabelHarian(page).getByRole('row').nth(2)).toHaveText('2SabtuLibur, tidak jualan');
   await expect(tabelHarian(page).getByRole('row').nth(4)).toHaveText('4SeninHari ini, belum dicatat');
-  await expect(tabelHarian(page).getByRole('row').nth(5)).toHaveText('5SelasaBelum dicatat');
+  await expect(tabelHarian(page).getByRole('row').nth(5)).toHaveText('5SelasaBelum ada catatan');
   await expect(bagian(page, 'Menu bulan ini').getByRole('listitem').first()).toContainText('60 porsi');
   await expect(page.getByRole('row', { name: '1 Januari 2027' })).toHaveClass(/row-best/);
 });

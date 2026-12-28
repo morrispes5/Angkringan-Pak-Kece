@@ -102,7 +102,7 @@ function IsiBulan({ data: d }: { data: AnalisisBulan }) {
                 nilai: jualan ? h.ringkasan.untungBersih : 0,
                 sorot: h.tanggal === terbaik?.tanggal,
                 judul: `${h.hari}, ${h.tanggalKe}`,
-                keterangan: jualan ? rupiah(h.ringkasan.untungBersih) : h.status === 'LIBUR' ? 'Libur' : 'Belum dicatat',
+                keterangan: jualan ? rupiah(h.ringkasan.untungBersih) : h.status === 'LIBUR' ? 'Libur' : 'Belum ada catatan',
               };
             })}
           />

@@ -39,6 +39,7 @@ Hanya butir di tabel ini yang boleh berbeda dari acuan.
 | Teks Tutorial | Satu pengeluaran lain, sisa boleh kosong | Menyebut "Tambah pengeluaran", sisa diisi 0 bila habis, dan isi berkas CSV | Mengikuti perbedaan lain di tabel ini |
 | Masuk | Sesi 8 jam | Tetap masuk di perangkat yang sama | Permintaan pemilik repo |
 | Pengeluaran lain | Satu baris per hari | Beberapa baris, masing-masing punya keterangan dan nominal | KF-04 |
+| Keterangan pengeluaran lain | Boleh kosong, lalu ditulis "Pengeluaran lain" | Wajib diisi | Laporan 3.5 |
 | QRIS dan tunai kosong | Disimpan sebagai 0 | Disimpan kosong dengan status "Belum diperiksa" | KF-06 |
 | Rincian hasil di formulir | Bawa, sisa, laku, setor, untung bersih | Ditambah omzet, untung barang, dan total pengeluaran di atas tombol simpan | KF-05 |
 | Koreksi bersamaan | Simpanan terakhir menimpa | Ditolak bila catatan sudah diubah dari perangkat lain | Laporan 3.6 |

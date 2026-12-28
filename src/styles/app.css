@@ -654,3 +654,6 @@ a.stat:hover { border-color: var(--accent-garis-3); }
 /* ---------- Tambahan: grafik ---------- */
 .chart .value-label.rugi { fill: var(--danger); }
 .chart .axis-label.sorot { font-weight: 700; fill: var(--text); }
+
+/* ---------- Tambahan: nama panjang tanpa spasi dipatahkan supaya tidak menimpa tombol di sebelahnya ---------- */
+.menu-row-name, .menu-card h3, .cabang-card h3, .hbar-name, .simple-list-main { min-width: 0; overflow-wrap: anywhere; }

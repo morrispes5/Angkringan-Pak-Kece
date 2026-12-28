@@ -116,7 +116,7 @@ describe('kiriman', () => {
   it('pengeluaran yang ditulis tanpa nominal diminta dilengkapi', () => {
     const isi = { ...CONTOH, biaya: [{ id: 0, nominal: '', keterangan: 'Arang' }, { id: 1, nominal: '0', keterangan: '' }] };
     expect(periksaIsian(hitungFormulir(BARU.items, isi), isi))
-      .toEqual({ 'nominal:0': 'Nominal wajib diisi', 'nominal:1': 'Nominal wajib diisi' });
+      .toEqual({ 'nominal:0': 'Nominal wajib diisi', 'nominal:1': 'Nominal wajib diisi', 'keterangan:1': 'Tulis untuk apa' });
   });
 });
 
