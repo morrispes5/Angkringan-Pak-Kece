@@ -7,10 +7,10 @@ Terakhir diperbarui: 28 Desember 2026.
 | 1. Fondasi dan kerangka | Selesai, PR #2 digabung 28 Desember 2026 |
 | 2. Rumus dan tanggal | Selesai, PR #3 digabung 28 Desember 2026 |
 | 3. Database dan layanan | Selesai, PR #4 digabung 28 Desember 2026 |
-| 4. Akun, cabang, dan versi online pertama | Selesai, PR #5 digabung 28 Desember 2026. Satu pemeriksaan tersisa, lihat "Tertunda" |
+| 4. Akun, cabang, dan versi online pertama | Selesai, PR #5 digabung 28 Desember 2026 |
 | 5. Data menu | Selesai, PR #6 digabung 28 Desember 2026 |
-| 6. Catat Harian | Selesai dikerjakan, menunggu PR digabung |
-| 7. Beranda, rekap, dan CSV | Belum dimulai |
+| 6. Catat Harian | Selesai, PR #7 digabung 28 Desember 2026 |
+| 7. Beranda, rekap, dan CSV | Selesai dikerjakan, menunggu PR digabung. Membuka CSV di Excel menunggu pemilik repo |
 | 8. Analisis dan Tutorial | Belum dimulai |
 | 9. Uji menyeluruh | Belum dimulai |
 | 10. Uji pengelola, rilis, dan bahan laporan | Belum dimulai |
@@ -22,11 +22,11 @@ Dijalankan 28 Desember 2026 di Claude Code cloud (Node 22.24.0, PostgreSQL 16).
 | Pemeriksaan | Hasil |
 |---|---|
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Lulus |
-| `pnpm test` | 175 dari 175 lulus |
+| `pnpm test` | 182 dari 182 lulus |
 | `pnpm driver:rumus` | 14 angka contoh PRD bagian 6 cocok |
-| `pnpm test:integration` | 130 dari 130 lulus, termasuk 18 berkas pembanding aplikasi Java |
-| `pnpm test:e2e` | 106 dari 106 lulus (53 kasus pada 390 dan 1280 piksel) |
-| Halaman Masuk, Catat Harian, Menu, Kategori, Cabang, dan Admin dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
+| `pnpm test:integration` | 137 dari 137 lulus, termasuk 18 berkas pembanding aplikasi Java |
+| `pnpm test:e2e` | 124 dari 124 lulus (62 kasus pada 390 dan 1280 piksel) |
+| Halaman Masuk, Beranda, Catat Harian, Rekap, Menu, Kategori, Cabang, dan Admin dibanding acuan | Sama, kecuali perbedaan yang tertulis di PRD bagian 3 |
 
 Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Milestone 4:
 
@@ -36,20 +36,33 @@ Versi online di https://angkringan-pak-kece.vercel.app diperiksa pada commit Mil
 | Database Neon | 17 tabel, 134 hari data demo, untung bersih 12.882.500, dua akun |
 | API tanpa sesi, pendaftaran, dan permintaan dari situs lain | Ditolak |
 | Masuk dengan akun yang tidak ada | Ditolak dengan pesan yang benar |
-| Masuk dengan akun demo | **Belum dicoba** |
+| Masuk dengan akun demo | Berhasil, dilakukan pemilik repo pada 28 Desember 2026. Di database tercatat satu sesi `admin` yang berlaku 90 hari |
 
 | Kasus uji | Hasil lewat aplikasi lokal, 390 dan 1280 piksel |
 |---|---|
 | U-01, U-02 | Lulus |
 | U-03 sampai U-08 | Lulus |
+| U-09, U-10 | Lulus |
 | U-14 | Lulus, diulang setelah rute `/api/harian` ada |
 | U-15 | Lulus. Lima tanggal, masing-masing satu catatan utuh |
 | U-16 | Lulus |
+| U-17 | Sebagian. Keempat berkas berisi angka yang sama dengan layar dan terbuka rapi di LibreOffice. **Belum dibuka di Microsoft Excel** |
+| U-18 | Lulus |
 | U-19, U-20 | Lulus |
 
-U-09, U-10, U-18, dan U-21 baru diuji pada tingkat layanan. U-12, U-13, dan U-17 belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
+U-21 baru diuji pada tingkat layanan. U-12 dan U-13 belum dijalankan. Pencatatan resmi di `docs/tests/hasil-uji.md` dilakukan pada Milestone 9.
 
 Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka di Playwright dengan jawaban API tiruan dari `referensi/pembanding/`, jam dan huruf yang sama, lalu posisi dan gaya setiap elemen dicocokkan dengan versi React pada `data-tema="acuan"`. Cara ini lebih teliti daripada membandingkan gambar, karena tangkapan layar di `referensi/layar/` memakai huruf cadangan (mirip Inter), bukan Plus Jakarta Sans seperti yang tertulis di `app.css`.
+
+## Keputusan pada Milestone 7
+
+- **Grafik memakai Recharts, tetapi batang dan tulisannya digambar sendiri** supaya ukuran, letak, dan warnanya sama dengan acuan. Recharts dimuat terpisah, jadi halaman tanpa grafik tidak ikut mengunduhnya.
+- **Tabel pendamping grafik** disediakan untuk pembaca layar. Tidak tampil di layar.
+- **Label grafik** membulatkan setengah menjauhi nol sesuai PRD bagian 6. Rugi 46.500 tertulis "-47 rb", sedangkan acuan menulis "-46 rb".
+- **Selisih kas dan jumlah hari yang belum diperiksa** ditulis di kanan judul tabel rekap (PRD bagian 6). Di acuan keterangan ini tidak ada.
+- **Uang masuk ditulis "-"** pada hari yang QRIS dan tunainya sama-sama kosong, supaya berbeda dari Rp0.
+- **Tanggal di rekap harian berupa tautan** supaya bisa dibuka dengan papan ketik. Menekan seluruh baris tetap bisa seperti acuan.
+- **CSV disusun dari data yang sama dengan layar**, jadi jumlahnya tidak dihitung dua kali.
 
 ## Keputusan pada Milestone 6
 
@@ -114,12 +127,12 @@ Cara membandingkan layar dengan acuan: berkas `static/` di `referensi/` dibuka d
 
 ## Tertunda
 
-- **Masuk dengan akun demo di versi online.** Kata sandinya hanya diketahui pemilik repo, jadi perlu dicoba olehnya: masuk sebagai `admin`, tutup peramban, lalu buka lagi. Di aplikasi lokal dan CI hal ini sudah lulus.
+- **Membuka CSV di Microsoft Excel (U-17).** Excel tidak tersedia di tempat tes ini, jadi perlu dicoba pemilik repo: unduh rekap mingguan dari versi online, buka di Excel, lalu pastikan kolomnya terpisah dan baris TOTAL sama dengan layar.
 
 ## Langkah berikutnya
 
-Milestone 7 setelah PR Milestone 6 digabung: Beranda, Rekap, dan CSV. Yang perlu diingat:
+Milestone 8 setelah PR Milestone 7 digabung: Analisis, CSV bulanan, dan Tutorial. Yang perlu diingat:
 
-- Layanannya sudah ada di `server/layanan/rekap.ts`. Yang kurang adalah rute, CSV, dan layarnya.
-- `useData` sudah mengabaikan jawaban lama, jadi mengganti periode dengan cepat aman.
-- Label periode memakai tanda pisah panjang. Di CSV harus diganti tanda hubung biasa.
+- Layanannya sudah ada di `server/layanan/analisis.ts`. Yang kurang adalah rute, CSV, dan layarnya.
+- `Grafik`, `TombolUnduh`, `tulisCsv`, dan `kirimCsv` sudah siap dipakai ulang.
+- Teks Tutorial yang menyebut Excel ikut berubah menjadi "Unduh CSV" (PRD bagian 3).

@@ -648,3 +648,7 @@ a.stat:hover { border-color: var(--accent-garis-3); }
 
 .sumbar-pesan { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--gelap-rugi); }
 .sumbar-pesan svg { width: 18px; height: 18px; flex: none; }
+
+/* ---------- Tambahan: grafik ---------- */
+.chart .value-label.rugi { fill: var(--danger); }
+.chart .axis-label.sorot { font-weight: 700; fill: var(--text); }
