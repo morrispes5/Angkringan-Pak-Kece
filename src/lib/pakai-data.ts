@@ -27,6 +27,8 @@ export function useData<T>(alamat: string) {
   }, [alamat, putaran]);
 
   const muatUlang = useCallback(() => setPutaran((n) => n + 1), []);
+  /** Memakai data yang sudah diterima dari jawaban lain, misalnya setelah menyimpan. */
+  const gantiData = useCallback((data: T) => setKeadaan({ alamat, data }), [alamat]);
   const { data, galat } = keadaan.alamat === alamat ? keadaan : { data: undefined, galat: undefined };
-  return { data, galat, muatUlang };
+  return { data, galat, muatUlang, gantiData };
 }

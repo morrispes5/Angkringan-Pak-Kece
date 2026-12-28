@@ -3,11 +3,19 @@ import { GalatApi } from '@/lib/galat-api';
 import type { JawabanKesalahan } from '../../shared/kontrak/dasar';
 
 const KUNCI_CABANG = 'pakkece.cabang';
+/** Sedikit lebih lama dari batas fungsi di Vercel (30 detik). Lewat dari ini jaringan dianggap putus. */
+const BATAS_TUNGGU = 35_000;
 
-/** Cabang terakhir yang dipilih di perangkat ini. */
+let cabangDipakai = localStorage.getItem(KUNCI_CABANG) ?? '';
+
+/**
+ * Cabang yang sedang dipakai tab ini. localStorage hanya untuk mengingatnya saat aplikasi dibuka lagi,
+ * supaya mengganti cabang di satu tab tidak membelokkan simpanan dari tab lain.
+ */
 export const cabangTersimpan = {
-  baca: () => localStorage.getItem(KUNCI_CABANG) ?? '',
+  baca: () => cabangDipakai,
   simpan(kodeCabang: string | undefined) {
+    cabangDipakai = kodeCabang ?? '';
     if (kodeCabang) localStorage.setItem(KUNCI_CABANG, kodeCabang);
     else localStorage.removeItem(KUNCI_CABANG);
   },
@@ -33,7 +41,12 @@ async function minta<T>(metode: string, alamat: string, isi?: unknown, { biarkan
 
   let jawaban: Response;
   try {
-    jawaban = await fetch(alamat, { method: metode, headers, body: isi === undefined ? undefined : JSON.stringify(isi) });
+    jawaban = await fetch(alamat, {
+      method: metode,
+      headers,
+      body: isi === undefined ? undefined : JSON.stringify(isi),
+      signal: AbortSignal.timeout(BATAS_TUNGGU),
+    });
   } catch {
     throw new GalatApi(0, 'Tidak bisa terhubung ke server. Pastikan aplikasi sedang berjalan.');
   }

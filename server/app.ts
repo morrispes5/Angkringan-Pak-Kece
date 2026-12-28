@@ -5,6 +5,7 @@ import { jawabGalat } from './galat.js';
 import { ruteAdmin } from './rute/admin.js';
 import type { Lingkup } from './rute/bantu.js';
 import { ruteCabang } from './rute/cabang.js';
+import { ruteHarian } from './rute/harian.js';
 import { ruteKategori, ruteMenu } from './rute/menu.js';
 import { periksaSesi, ruteAkunSaya, ruteMasuk, tolakSitusLain } from './rute/sesi.js';
 
@@ -34,5 +35,6 @@ export function buatApp({ db, autentikasi }: Kebutuhan) {
   app.route('/admin', ruteAdmin(db));
   app.route('/menu', ruteMenu(db));
   app.route('/kategori', ruteKategori(db));
+  app.route('/harian', ruteHarian(db));
   return app;
 }

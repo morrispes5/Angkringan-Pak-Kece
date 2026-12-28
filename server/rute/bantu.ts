@@ -17,6 +17,15 @@ export async function bacaIsi<T extends z.ZodType>(c: Context, skema: T): Promis
   } catch {
     throw new GalatLayanan(400, PESAN_FORMAT);
   }
+  return periksa(skema, isi);
+}
+
+/** Membaca pilihan di alamat, misalnya ?tanggal=2026-12-29. */
+export function bacaKueri<T extends z.ZodType>(c: Context, skema: T): z.output<T> {
+  return periksa(skema, c.req.query());
+}
+
+function periksa<T extends z.ZodType>(skema: T, isi: unknown): z.output<T> {
   const hasil = skema.safeParse(isi);
   if (hasil.success) return hasil.data;
   const { pesan, kesalahan } = uraikanKesalahan(hasil.error);
