@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { KunciGambar } from '../../shared/kontrak/master';
 
 // Gambar menu angkringan dari gambar.js aplikasi acuan. Kuncinya sama dengan kolom menu.gambar di database.
 // Warnanya bagian dari gambar, jadi sama di kedua palet dan tidak ditaruh di tema.css.
@@ -162,9 +163,7 @@ export const GAMBAR_MENU = {
       </>
     ),
   },
-} satisfies Record<string, Gambar>;
-
-export type KunciGambar = keyof typeof GAMBAR_MENU;
+} satisfies Record<KunciGambar, Gambar>;
 
 function dikenal(kunci: string): kunci is KunciGambar {
   return Object.hasOwn(GAMBAR_MENU, kunci);

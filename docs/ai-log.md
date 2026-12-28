@@ -5,3 +5,4 @@ Satu baris per sesi. Kolom terakhir diisi anggota tim setelah memeriksa hasilnya
 | Tanggal | Alat | Tugas | Hasil yang dipakai | Pemeriksaan manusia |
 |---|---|---|---|---|
 | 28 Desember 2026 | Claude Code | Milestone 1: fondasi proyek, tema, komponen dasar, kerangka navigasi, `GET /api/sehat`, tes, dan CI | Seluruh kode di PR Milestone 1, README, dan `docs/progress.md` | menunggu |
+| 28 Desember 2026 | Claude Code | Milestone 2: rumus, pembulatan, tanggal, periode, skema isian, dan driver rumus | Seluruh kode di `shared/`, `scripts/driver-rumus.ts`, dan tes unitnya | menunggu |

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { hariIni, salam, tanggalHari } from '../../shared/domain/tanggal';
+import {
+  akhirBulan, awalMinggu, hariIni, salam, tambahHari, tanggalHari, tanggalSah,
+} from '../../shared/domain/tanggal';
 
 describe('hariIni', () => {
   it('memakai tanggal Jakarta, bukan tanggal UTC', () => {
@@ -20,6 +22,51 @@ describe('tanggalHari', () => {
     ['2028-02-29', 'Selasa, 29 Februari 2028'],
   ])('%s menjadi %s', (tanggal, teks) => {
     expect(tanggalHari(tanggal)).toBe(teks);
+  });
+});
+
+describe('tanggalSah', () => {
+  it.each(['2026-12-28', '2028-02-29', '2000-01-01', '2100-12-31'])('menerima %s', (tanggal) => {
+    expect(tanggalSah(tanggal)).toBe(true);
+  });
+
+  it.each(['2026-02-29', '2026-11-31', '2026-13-01', '2026-1-1', '1999-12-31', '2101-01-01', '28-12-2026', '', 'besok'])(
+    'menolak "%s"',
+    (tanggal) => {
+      expect(tanggalSah(tanggal)).toBe(false);
+    },
+  );
+});
+
+describe('tambahHari', () => {
+  it.each([
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2027-01-01', -1, '2026-12-31'],
+    ['2028-02-28', 1, '2028-02-29'],
+    ['2026-02-28', 1, '2026-03-01'],
+    ['2026-11-01', 0, '2026-11-01'],
+  ])('%s digeser %d hari menjadi %s', (tanggal, jumlah, hasil) => {
+    expect(tambahHari(tanggal, jumlah)).toBe(hasil);
+  });
+});
+
+describe('awalMinggu', () => {
+  it('Senin sampai Minggu memiliki awal yang sama', () => {
+    const seminggu = Array.from({ length: 7 }, (_, i) => tambahHari('2026-12-28', i));
+    expect(seminggu.at(-1)).toBe('2027-01-03');
+    expect(new Set(seminggu.map(awalMinggu))).toEqual(new Set(['2026-12-28']));
+    expect(awalMinggu('2027-01-04')).toBe('2027-01-04');
+  });
+});
+
+describe('akhirBulan', () => {
+  it.each([
+    ['2026-12-05', '2026-12-31'],
+    ['2026-02-01', '2026-02-28'],
+    ['2028-02-10', '2028-02-29'],
+    ['2026-04-30', '2026-04-30'],
+  ])('%s berakhir %s', (tanggal, hasil) => {
+    expect(akhirBulan(tanggal)).toBe(hasil);
   });
 });
 
