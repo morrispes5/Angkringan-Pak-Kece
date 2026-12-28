@@ -18,7 +18,10 @@
     "test:integration": "vitest run --project integrasi",
     "test:e2e": "playwright test",
     "driver:rumus": "tsx scripts/driver-rumus.ts",
-    "db:lokal": "bash scripts/db-lokal.sh"
+    "db:lokal": "bash scripts/db-lokal.sh",
+    "db:buat-migrasi": "drizzle-kit generate",
+    "db:migrasi": "tsx --env-file-if-exists=.env.local scripts/migrasi.ts",
+    "db:data-demo": "tsx --env-file-if-exists=.env.local scripts/isi-data-demo.ts"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "6.0.1",

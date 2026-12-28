@@ -1,0 +1,151 @@
+{
+ "periode": "tahunan",
+ "dari": "2026-01-01",
+ "sampai": "2026-12-31",
+ "cabang": {
+  "kodeCabang": "ARP",
+  "namaCabang": "Cabang Arya Putra",
+  "alamat": "Jl. Arya Putra, Pamulang, Kota Tangerang Selatan",
+  "upahHarian": 50000,
+  "jumlahHari": 134
+ },
+ "baris": [
+  {
+   "label": "2026",
+   "mulai": "2026-01-01",
+   "akhir": "2026-12-31",
+   "ringkasan": {
+    "hariDicatat": 134,
+    "bawa": 28833,
+    "laku": 22491,
+    "sisa": 6342,
+    "omzet": 68055000,
+    "setor": 47247500,
+    "untungBarang": 20807500,
+    "uangQris": 39980000,
+    "uangTunai": 28169000,
+    "uangMasuk": 68149000,
+    "upah": 6700000,
+    "pengeluaranLain": 1225000,
+    "pengeluaran": 7925000,
+    "untungBersih": 12882500
+   }
+  }
+ ],
+ "total": {
+  "hariDicatat": 134,
+  "bawa": 28833,
+  "laku": 22491,
+  "sisa": 6342,
+  "omzet": 68055000,
+  "setor": 47247500,
+  "untungBarang": 20807500,
+  "uangQris": 39980000,
+  "uangTunai": 28169000,
+  "uangMasuk": 68149000,
+  "upah": 6700000,
+  "pengeluaranLain": 1225000,
+  "pengeluaran": 7925000,
+  "untungBersih": 12882500
+ },
+ "perMenu": [
+  {
+   "kodeMenu": "MN-001",
+   "namaMenu": "Nasi",
+   "gambar": "nasi",
+   "hargaJual": 4000,
+   "hargaBeli": 3000,
+   "untungPerPorsi": 1000,
+   "bawa": 5690,
+   "laku": 4352,
+   "sisa": 1338,
+   "omzet": 17408000,
+   "setor": 13056000,
+   "untung": 4352000
+  },
+  {
+   "kodeMenu": "MN-002",
+   "namaMenu": "Sate",
+   "gambar": "sate",
+   "hargaJual": 3000,
+   "hargaBeli": 2000,
+   "untungPerPorsi": 1000,
+   "bawa": 15810,
+   "laku": 12521,
+   "sisa": 3289,
+   "omzet": 37563000,
+   "setor": 25042000,
+   "untung": 12521000
+  },
+  {
+   "kodeMenu": "MN-003",
+   "namaMenu": "Bacem",
+   "gambar": "bacem",
+   "hargaJual": 2000,
+   "hargaBeli": 1500,
+   "untungPerPorsi": 500,
+   "bawa": 2210,
+   "laku": 1685,
+   "sisa": 525,
+   "omzet": 3370000,
+   "setor": 2527500,
+   "untung": 842500
+  },
+  {
+   "kodeMenu": "MN-004",
+   "namaMenu": "Gorengan",
+   "gambar": "gorengan",
+   "hargaJual": 2000,
+   "hargaBeli": 1000,
+   "untungPerPorsi": 1000,
+   "bawa": 1725,
+   "laku": 1327,
+   "sisa": 398,
+   "omzet": 2654000,
+   "setor": 1327000,
+   "untung": 1327000
+  },
+  {
+   "kodeMenu": "MN-005",
+   "namaMenu": "Kepala",
+   "gambar": "kepala",
+   "hargaJual": 4000,
+   "hargaBeli": 3000,
+   "untungPerPorsi": 1000,
+   "bawa": 788,
+   "laku": 608,
+   "sisa": 180,
+   "omzet": 2432000,
+   "setor": 1824000,
+   "untung": 608000
+  },
+  {
+   "kodeMenu": "MN-006",
+   "namaMenu": "Sosis Solo",
+   "gambar": "sosis",
+   "hargaJual": 4000,
+   "hargaBeli": 3000,
+   "untungPerPorsi": 1000,
+   "bawa": 410,
+   "laku": 316,
+   "sisa": 94,
+   "omzet": 1264000,
+   "setor": 948000,
+   "untung": 316000
+  },
+  {
+   "kodeMenu": "MN-007",
+   "namaMenu": "Mie, Daun, Botok",
+   "gambar": "mie",
+   "hargaJual": 2000,
+   "hargaBeli": 1500,
+   "untungPerPorsi": 500,
+   "bawa": 2200,
+   "laku": 1682,
+   "sisa": 518,
+   "omzet": 3364000,
+   "setor": 2523000,
+   "untung": 841000
+  }
+ ]
+}

@@ -1,0 +1,1548 @@
+{
+ "bulan": "2026-07",
+ "label": "Juli 2026",
+ "cabang": {
+  "kodeCabang": "ARP",
+  "namaCabang": "Cabang Arya Putra",
+  "alamat": "Jl. Arya Putra, Pamulang, Kota Tangerang Selatan",
+  "upahHarian": 50000,
+  "jumlahHari": 134
+ },
+ "dari": "2026-07-01",
+ "sampai": "2026-07-31",
+ "menu": [
+  {
+   "kodeMenu": "MN-001",
+   "namaMenu": "Nasi",
+   "gambar": "nasi"
+  },
+  {
+   "kodeMenu": "MN-002",
+   "namaMenu": "Sate",
+   "gambar": "sate"
+  },
+  {
+   "kodeMenu": "MN-003",
+   "namaMenu": "Bacem",
+   "gambar": "bacem"
+  },
+  {
+   "kodeMenu": "MN-004",
+   "namaMenu": "Gorengan",
+   "gambar": "gorengan"
+  },
+  {
+   "kodeMenu": "MN-005",
+   "namaMenu": "Kepala",
+   "gambar": "kepala"
+  },
+  {
+   "kodeMenu": "MN-006",
+   "namaMenu": "Sosis Solo",
+   "gambar": "sosis"
+  },
+  {
+   "kodeMenu": "MN-007",
+   "namaMenu": "Mie, Daun, Botok",
+   "gambar": "mie"
+  }
+ ],
+ "hari": [
+  {
+   "tanggal": "2026-07-01",
+   "tanggalKe": 1,
+   "hari": "Rabu",
+   "label": "Rab, 1 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    25,
+    73,
+    11,
+    8,
+    4,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 189,
+    "laku": 135,
+    "sisa": 54,
+    "omzet": 407000,
+    "setor": 283000,
+    "untungBarang": 124000,
+    "uangQris": 194000,
+    "uangTunai": 213000,
+    "uangMasuk": 407000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 74000
+   }
+  },
+  {
+   "tanggal": "2026-07-02",
+   "tanggalKe": 2,
+   "hari": "Kamis",
+   "label": "Kam, 2 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    28,
+    68,
+    11,
+    7,
+    4,
+    3,
+    10
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 184,
+    "laku": 131,
+    "sisa": 53,
+    "omzet": 400000,
+    "setor": 279500,
+    "untungBarang": 120500,
+    "uangQris": 244000,
+    "uangTunai": 156000,
+    "uangMasuk": 400000,
+    "upah": 50000,
+    "pengeluaranLain": 40000,
+    "pengeluaran": 90000,
+    "untungBersih": 30500
+   }
+  },
+  {
+   "tanggal": "2026-07-03",
+   "tanggalKe": 3,
+   "hari": "Jumat",
+   "label": "Jum, 3 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    34,
+    91,
+    13,
+    13,
+    5,
+    4,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 206,
+    "laku": 172,
+    "sisa": 34,
+    "omzet": 521000,
+    "setor": 361500,
+    "untungBarang": 159500,
+    "uangQris": 264000,
+    "uangTunai": 257000,
+    "uangMasuk": 521000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 109500
+   }
+  },
+  {
+   "tanggal": "2026-07-04",
+   "tanggalKe": 4,
+   "hari": "Sabtu",
+   "label": "Sab, 4 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    38,
+    114,
+    15,
+    13,
+    6,
+    5,
+    14
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 216,
+    "laku": 205,
+    "sisa": 11,
+    "omzet": 622000,
+    "setor": 431500,
+    "untungBarang": 190500,
+    "uangQris": 435000,
+    "uangTunai": 187000,
+    "uangMasuk": 622000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 140500
+   }
+  },
+  {
+   "tanggal": "2026-07-05",
+   "tanggalKe": 5,
+   "hari": "Minggu",
+   "label": "Min, 5 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    28,
+    94,
+    13,
+    13,
+    5,
+    0,
+    13
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 201,
+    "laku": 166,
+    "sisa": 35,
+    "omzet": 492000,
+    "setor": 339000,
+    "untungBarang": 153000,
+    "uangQris": 316000,
+    "uangTunai": 176000,
+    "uangMasuk": 492000,
+    "upah": 50000,
+    "pengeluaranLain": 20000,
+    "pengeluaran": 70000,
+    "untungBersih": 83000
+   }
+  },
+  {
+   "tanggal": "2026-07-06",
+   "tanggalKe": 6,
+   "hari": "Senin",
+   "label": "Sen, 6 Jul 2026",
+   "status": "LIBUR",
+   "laku": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ringkasan": {
+    "hariDicatat": 0,
+    "bawa": 0,
+    "laku": 0,
+    "sisa": 0,
+    "omzet": 0,
+    "setor": 0,
+    "untungBarang": 0,
+    "uangQris": 0,
+    "uangTunai": 0,
+    "uangMasuk": 0,
+    "upah": 0,
+    "pengeluaranLain": 0,
+    "pengeluaran": 0,
+    "untungBersih": 0
+   }
+  },
+  {
+   "tanggal": "2026-07-07",
+   "tanggalKe": 7,
+   "hari": "Selasa",
+   "label": "Sel, 7 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    24,
+    75,
+    8,
+    7,
+    4,
+    3,
+    7
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 169,
+    "laku": 128,
+    "sisa": 41,
+    "omzet": 393000,
+    "setor": 272500,
+    "untungBarang": 120500,
+    "uangQris": 191000,
+    "uangTunai": 202000,
+    "uangMasuk": 393000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 70500
+   }
+  },
+  {
+   "tanggal": "2026-07-08",
+   "tanggalKe": 8,
+   "hari": "Rabu",
+   "label": "Rab, 8 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    26,
+    73,
+    11,
+    8,
+    4,
+    0,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 175,
+    "laku": 133,
+    "sisa": 42,
+    "omzet": 399000,
+    "setor": 277000,
+    "untungBarang": 122000,
+    "uangQris": 256000,
+    "uangTunai": 143000,
+    "uangMasuk": 399000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 72000
+   }
+  },
+  {
+   "tanggal": "2026-07-09",
+   "tanggalKe": 9,
+   "hari": "Kamis",
+   "label": "Kam, 9 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    32,
+    78,
+    12,
+    8,
+    4,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 189,
+    "laku": 148,
+    "sisa": 41,
+    "omzet": 452000,
+    "setor": 315500,
+    "untungBarang": 136500,
+    "uangQris": 295000,
+    "uangTunai": 157000,
+    "uangMasuk": 452000,
+    "upah": 50000,
+    "pengeluaranLain": 10000,
+    "pengeluaran": 60000,
+    "untungBersih": 76500
+   }
+  },
+  {
+   "tanggal": "2026-07-10",
+   "tanggalKe": 10,
+   "hari": "Jumat",
+   "label": "Jum, 10 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    31,
+    91,
+    11,
+    8,
+    4,
+    4,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 210,
+    "laku": 161,
+    "sisa": 49,
+    "omzet": 491000,
+    "setor": 341500,
+    "untungBarang": 149500,
+    "uangQris": 262000,
+    "uangTunai": 229000,
+    "uangMasuk": 491000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 99500
+   }
+  },
+  {
+   "tanggal": "2026-07-11",
+   "tanggalKe": 11,
+   "hari": "Sabtu",
+   "label": "Sab, 11 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    31,
+    96,
+    12,
+    13,
+    5,
+    0,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 191,
+    "laku": 169,
+    "sisa": 22,
+    "omzet": 506000,
+    "setor": 349000,
+    "untungBarang": 157000,
+    "uangQris": 339000,
+    "uangTunai": 167000,
+    "uangMasuk": 506000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 107000
+   }
+  },
+  {
+   "tanggal": "2026-07-12",
+   "tanggalKe": 12,
+   "hari": "Minggu",
+   "label": "Min, 12 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    30,
+    81,
+    11,
+    7,
+    4,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 194,
+    "laku": 147,
+    "sisa": 47,
+    "omzet": 449000,
+    "setor": 313000,
+    "untungBarang": 136000,
+    "uangQris": 291000,
+    "uangTunai": 158000,
+    "uangMasuk": 449000,
+    "upah": 50000,
+    "pengeluaranLain": 10000,
+    "pengeluaran": 60000,
+    "untungBersih": 76000
+   }
+  },
+  {
+   "tanggal": "2026-07-13",
+   "tanggalKe": 13,
+   "hari": "Senin",
+   "label": "Sen, 13 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    27,
+    74,
+    12,
+    7,
+    3,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 173,
+    "laku": 137,
+    "sisa": 36,
+    "omzet": 414000,
+    "setor": 288500,
+    "untungBarang": 125500,
+    "uangQris": 245000,
+    "uangTunai": 169000,
+    "uangMasuk": 414000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 75500
+   }
+  },
+  {
+   "tanggal": "2026-07-14",
+   "tanggalKe": 14,
+   "hari": "Selasa",
+   "label": "Sel, 14 Jul 2026",
+   "status": "LIBUR",
+   "laku": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ringkasan": {
+    "hariDicatat": 0,
+    "bawa": 0,
+    "laku": 0,
+    "sisa": 0,
+    "omzet": 0,
+    "setor": 0,
+    "untungBarang": 0,
+    "uangQris": 0,
+    "uangTunai": 0,
+    "uangMasuk": 0,
+    "upah": 0,
+    "pengeluaranLain": 0,
+    "pengeluaran": 0,
+    "untungBersih": 0
+   }
+  },
+  {
+   "tanggal": "2026-07-15",
+   "tanggalKe": 15,
+   "hari": "Rabu",
+   "label": "Rab, 15 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    29,
+    84,
+    11,
+    8,
+    4,
+    0,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 195,
+    "laku": 148,
+    "sisa": 47,
+    "omzet": 446000,
+    "setor": 309500,
+    "untungBarang": 136500,
+    "uangQris": 208000,
+    "uangTunai": 238000,
+    "uangMasuk": 446000,
+    "upah": 50000,
+    "pengeluaranLain": 40000,
+    "pengeluaran": 90000,
+    "untungBersih": 46500
+   }
+  },
+  {
+   "tanggal": "2026-07-16",
+   "tanggalKe": 16,
+   "hari": "Kamis",
+   "label": "Kam, 16 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    32,
+    73,
+    11,
+    8,
+    4,
+    3,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 189,
+    "laku": 143,
+    "sisa": 46,
+    "omzet": 437000,
+    "setor": 305500,
+    "untungBarang": 131500,
+    "uangQris": 298000,
+    "uangTunai": 139000,
+    "uangMasuk": 437000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 81500
+   }
+  },
+  {
+   "tanggal": "2026-07-17",
+   "tanggalKe": 17,
+   "hari": "Jumat",
+   "label": "Jum, 17 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    35,
+    92,
+    14,
+    8,
+    5,
+    4,
+    13
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 196,
+    "laku": 171,
+    "sisa": 25,
+    "omzet": 522000,
+    "setor": 364500,
+    "untungBarang": 157500,
+    "uangQris": 335000,
+    "uangTunai": 187000,
+    "uangMasuk": 522000,
+    "upah": 50000,
+    "pengeluaranLain": 50000,
+    "pengeluaran": 100000,
+    "untungBersih": 57500
+   }
+  },
+  {
+   "tanggal": "2026-07-18",
+   "tanggalKe": 18,
+   "hari": "Sabtu",
+   "label": "Sab, 18 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    20,
+    56,
+    7,
+    5,
+    3,
+    0,
+    7
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 206,
+    "laku": 98,
+    "sisa": 108,
+    "omzet": 298000,
+    "setor": 207000,
+    "untungBarang": 91000,
+    "uangQris": 163000,
+    "uangTunai": 135000,
+    "uangMasuk": 298000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 41000
+   }
+  },
+  {
+   "tanggal": "2026-07-19",
+   "tanggalKe": 19,
+   "hari": "Minggu",
+   "label": "Min, 19 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    31,
+    88,
+    12,
+    13,
+    4,
+    4,
+    13
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 194,
+    "laku": 165,
+    "sisa": 29,
+    "omzet": 496000,
+    "setor": 343500,
+    "untungBarang": 152500,
+    "uangQris": 234000,
+    "uangTunai": 262000,
+    "uangMasuk": 496000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 102500
+   }
+  },
+  {
+   "tanggal": "2026-07-20",
+   "tanggalKe": 20,
+   "hari": "Senin",
+   "label": "Sen, 20 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    25,
+    68,
+    10,
+    7,
+    4,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 174,
+    "laku": 128,
+    "sisa": 46,
+    "omzet": 388000,
+    "setor": 270500,
+    "untungBarang": 117500,
+    "uangQris": 213000,
+    "uangTunai": 175000,
+    "uangMasuk": 388000,
+    "upah": 50000,
+    "pengeluaranLain": 10000,
+    "pengeluaran": 60000,
+    "untungBersih": 57500
+   }
+  },
+  {
+   "tanggal": "2026-07-21",
+   "tanggalKe": 21,
+   "hari": "Selasa",
+   "label": "Sel, 21 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    20,
+    69,
+    11,
+    7,
+    3,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 174,
+    "laku": 124,
+    "sisa": 50,
+    "omzet": 369000,
+    "setor": 256000,
+    "untungBarang": 113000,
+    "uangQris": 239000,
+    "uangTunai": 130000,
+    "uangMasuk": 369000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 63000
+   }
+  },
+  {
+   "tanggal": "2026-07-22",
+   "tanggalKe": 22,
+   "hari": "Rabu",
+   "label": "Rab, 22 Jul 2026",
+   "status": "LIBUR",
+   "laku": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ringkasan": {
+    "hariDicatat": 0,
+    "bawa": 0,
+    "laku": 0,
+    "sisa": 0,
+    "omzet": 0,
+    "setor": 0,
+    "untungBarang": 0,
+    "uangQris": 0,
+    "uangTunai": 0,
+    "uangMasuk": 0,
+    "upah": 0,
+    "pengeluaranLain": 0,
+    "pengeluaran": 0,
+    "untungBersih": 0
+   }
+  },
+  {
+   "tanggal": "2026-07-23",
+   "tanggalKe": 23,
+   "hari": "Kamis",
+   "label": "Kam, 23 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    29,
+    80,
+    11,
+    8,
+    3,
+    3,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 199,
+    "laku": 145,
+    "sisa": 54,
+    "omzet": 440000,
+    "setor": 306000,
+    "untungBarang": 134000,
+    "uangQris": 304000,
+    "uangTunai": 139000,
+    "uangMasuk": 443000,
+    "upah": 50000,
+    "pengeluaranLain": 40000,
+    "pengeluaran": 90000,
+    "untungBersih": 44000
+   }
+  },
+  {
+   "tanggal": "2026-07-24",
+   "tanggalKe": 24,
+   "hari": "Jumat",
+   "label": "Jum, 24 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    38,
+    111,
+    13,
+    14,
+    6,
+    4,
+    14
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 226,
+    "laku": 200,
+    "sisa": 26,
+    "omzet": 607000,
+    "setor": 420500,
+    "untungBarang": 186500,
+    "uangQris": 406000,
+    "uangTunai": 201000,
+    "uangMasuk": 607000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 136500
+   }
+  },
+  {
+   "tanggal": "2026-07-25",
+   "tanggalKe": 25,
+   "hari": "Sabtu",
+   "label": "Sab, 25 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    35,
+    106,
+    17,
+    8,
+    5,
+    0,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 221,
+    "laku": 183,
+    "sisa": 38,
+    "omzet": 552000,
+    "setor": 383500,
+    "untungBarang": 168500,
+    "uangQris": 384000,
+    "uangTunai": 168000,
+    "uangMasuk": 552000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 118500
+   }
+  },
+  {
+   "tanggal": "2026-07-26",
+   "tanggalKe": 26,
+   "hari": "Minggu",
+   "label": "Min, 26 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    32,
+    91,
+    12,
+    12,
+    4,
+    0,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 195,
+    "laku": 162,
+    "sisa": 33,
+    "omzet": 487000,
+    "setor": 336500,
+    "untungBarang": 150500,
+    "uangQris": 279000,
+    "uangTunai": 208000,
+    "uangMasuk": 487000,
+    "upah": 50000,
+    "pengeluaranLain": 10000,
+    "pengeluaran": 60000,
+    "untungBersih": 90500
+   }
+  },
+  {
+   "tanggal": "2026-07-27",
+   "tanggalKe": 27,
+   "hari": "Senin",
+   "label": "Sen, 27 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    23,
+    73,
+    10,
+    7,
+    4,
+    3,
+    10
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 184,
+    "laku": 130,
+    "sisa": 54,
+    "omzet": 393000,
+    "setor": 273000,
+    "untungBarang": 120000,
+    "uangQris": 220000,
+    "uangTunai": 173000,
+    "uangMasuk": 393000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 70000
+   }
+  },
+  {
+   "tanggal": "2026-07-28",
+   "tanggalKe": 28,
+   "hari": "Selasa",
+   "label": "Sel, 28 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    23,
+    70,
+    11,
+    7,
+    3,
+    0,
+    11
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 169,
+    "laku": 125,
+    "sisa": 44,
+    "omzet": 372000,
+    "setor": 258000,
+    "untungBarang": 114000,
+    "uangQris": 205000,
+    "uangTunai": 167000,
+    "uangMasuk": 372000,
+    "upah": 50000,
+    "pengeluaranLain": 50000,
+    "pengeluaran": 100000,
+    "untungBersih": 14000
+   }
+  },
+  {
+   "tanggal": "2026-07-29",
+   "tanggalKe": 29,
+   "hari": "Rabu",
+   "label": "Rab, 29 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    34,
+    101,
+    12,
+    8,
+    4,
+    3,
+    12
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 204,
+    "laku": 174,
+    "sisa": 30,
+    "omzet": 531000,
+    "setor": 369000,
+    "untungBarang": 162000,
+    "uangQris": 324000,
+    "uangTunai": 207000,
+    "uangMasuk": 531000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 112000
+   }
+  },
+  {
+   "tanggal": "2026-07-30",
+   "tanggalKe": 30,
+   "hari": "Kamis",
+   "label": "Kam, 30 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    30,
+    95,
+    13,
+    9,
+    5,
+    3,
+    13
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 200,
+    "laku": 168,
+    "sisa": 32,
+    "omzet": 507000,
+    "setor": 352000,
+    "untungBarang": 155000,
+    "uangQris": 353000,
+    "uangTunai": 154000,
+    "uangMasuk": 507000,
+    "upah": 50000,
+    "pengeluaranLain": 0,
+    "pengeluaran": 50000,
+    "untungBersih": 105000
+   }
+  },
+  {
+   "tanggal": "2026-07-31",
+   "tanggalKe": 31,
+   "hari": "Jumat",
+   "label": "Jum, 31 Jul 2026",
+   "status": "JUALAN",
+   "laku": [
+    37,
+    112,
+    14,
+    13,
+    5,
+    0,
+    14
+   ],
+   "ringkasan": {
+    "hariDicatat": 1,
+    "bawa": 215,
+    "laku": 195,
+    "sisa": 20,
+    "omzet": 586000,
+    "setor": 405000,
+    "untungBarang": 181000,
+    "uangQris": 298000,
+    "uangTunai": 288000,
+    "uangMasuk": 586000,
+    "upah": 50000,
+    "pengeluaranLain": 40000,
+    "pengeluaran": 90000,
+    "untungBersih": 91000
+   }
+  }
+ ],
+ "total": {
+  "hariDicatat": 28,
+  "bawa": 5438,
+  "laku": 4291,
+  "sisa": 1147,
+  "omzet": 12977000,
+  "setor": 9011500,
+  "untungBarang": 3965500,
+  "uangQris": 7795000,
+  "uangTunai": 5185000,
+  "uangMasuk": 12980000,
+  "upah": 1400000,
+  "pengeluaranLain": 320000,
+  "pengeluaran": 1720000,
+  "untungBersih": 2245500
+ },
+ "hariJualan": 28,
+ "hariLibur": 3,
+ "rataRataUntung": 80196,
+ "hariTerbaik": {
+  "tanggal": "2026-07-04",
+  "tanggalKe": 4,
+  "hari": "Sabtu",
+  "label": "Sab, 4 Jul 2026",
+  "status": "JUALAN",
+  "laku": [
+   38,
+   114,
+   15,
+   13,
+   6,
+   5,
+   14
+  ],
+  "ringkasan": {
+   "hariDicatat": 1,
+   "bawa": 216,
+   "laku": 205,
+   "sisa": 11,
+   "omzet": 622000,
+   "setor": 431500,
+   "untungBarang": 190500,
+   "uangQris": 435000,
+   "uangTunai": 187000,
+   "uangMasuk": 622000,
+   "upah": 50000,
+   "pengeluaranLain": 0,
+   "pengeluaran": 50000,
+   "untungBersih": 140500
+  }
+ },
+ "hariTerendah": {
+  "tanggal": "2026-07-28",
+  "tanggalKe": 28,
+  "hari": "Selasa",
+  "label": "Sel, 28 Jul 2026",
+  "status": "JUALAN",
+  "laku": [
+   23,
+   70,
+   11,
+   7,
+   3,
+   0,
+   11
+  ],
+  "ringkasan": {
+   "hariDicatat": 1,
+   "bawa": 169,
+   "laku": 125,
+   "sisa": 44,
+   "omzet": 372000,
+   "setor": 258000,
+   "untungBarang": 114000,
+   "uangQris": 205000,
+   "uangTunai": 167000,
+   "uangMasuk": 372000,
+   "upah": 50000,
+   "pengeluaranLain": 50000,
+   "pengeluaran": 100000,
+   "untungBersih": 14000
+  }
+ },
+ "polaHari": [
+  {
+   "hari": "Senin",
+   "jumlahHari": 3,
+   "rataRataUntung": 67667,
+   "rataRataLaku": 132
+  },
+  {
+   "hari": "Selasa",
+   "jumlahHari": 3,
+   "rataRataUntung": 49167,
+   "rataRataLaku": 126
+  },
+  {
+   "hari": "Rabu",
+   "jumlahHari": 4,
+   "rataRataUntung": 76125,
+   "rataRataLaku": 148
+  },
+  {
+   "hari": "Kamis",
+   "jumlahHari": 5,
+   "rataRataUntung": 67500,
+   "rataRataLaku": 147
+  },
+  {
+   "hari": "Jumat",
+   "jumlahHari": 5,
+   "rataRataUntung": 98800,
+   "rataRataLaku": 180
+  },
+  {
+   "hari": "Sabtu",
+   "jumlahHari": 4,
+   "rataRataUntung": 101750,
+   "rataRataLaku": 164
+  },
+  {
+   "hari": "Minggu",
+   "jumlahHari": 4,
+   "rataRataUntung": 88000,
+   "rataRataLaku": 160
+  }
+ ],
+ "perMenu": [
+  {
+   "kodeMenu": "MN-002",
+   "namaMenu": "Sate",
+   "gambar": "sate",
+   "bawa": 2980,
+   "laku": 2377,
+   "sisa": 603,
+   "persenLaku": 55.4,
+   "persenTerjual": 79.8,
+   "untung": 2377000,
+   "rataRataLaku": 85
+  },
+  {
+   "kodeMenu": "MN-001",
+   "namaMenu": "Nasi",
+   "gambar": "nasi",
+   "bawa": 1075,
+   "laku": 827,
+   "sisa": 248,
+   "persenLaku": 19.3,
+   "persenTerjual": 76.9,
+   "untung": 827000,
+   "rataRataLaku": 30
+  },
+  {
+   "kodeMenu": "MN-003",
+   "namaMenu": "Bacem",
+   "gambar": "bacem",
+   "bawa": 420,
+   "laku": 329,
+   "sisa": 91,
+   "persenLaku": 7.7,
+   "persenTerjual": 78.3,
+   "untung": 164500,
+   "rataRataLaku": 12
+  },
+  {
+   "kodeMenu": "MN-007",
+   "namaMenu": "Mie, Daun, Botok",
+   "gambar": "mie",
+   "bawa": 415,
+   "laku": 322,
+   "sisa": 93,
+   "persenLaku": 7.5,
+   "persenTerjual": 77.6,
+   "untung": 161000,
+   "rataRataLaku": 12
+  },
+  {
+   "kodeMenu": "MN-004",
+   "namaMenu": "Gorengan",
+   "gambar": "gorengan",
+   "bawa": 320,
+   "laku": 254,
+   "sisa": 66,
+   "persenLaku": 5.9,
+   "persenTerjual": 79.4,
+   "untung": 254000,
+   "rataRataLaku": 9
+  },
+  {
+   "kodeMenu": "MN-005",
+   "namaMenu": "Kepala",
+   "gambar": "kepala",
+   "bawa": 147,
+   "laku": 118,
+   "sisa": 29,
+   "persenLaku": 2.7,
+   "persenTerjual": 80.3,
+   "untung": 118000,
+   "rataRataLaku": 4
+  },
+  {
+   "kodeMenu": "MN-006",
+   "namaMenu": "Sosis Solo",
+   "gambar": "sosis",
+   "bawa": 81,
+   "laku": 64,
+   "sisa": 17,
+   "persenLaku": 1.5,
+   "persenTerjual": 79,
+   "untung": 64000,
+   "rataRataLaku": 2
+  }
+ ],
+ "bulanLalu": {
+  "hariDicatat": 0,
+  "bawa": 0,
+  "laku": 0,
+  "sisa": 0,
+  "omzet": 0,
+  "setor": 0,
+  "untungBarang": 0,
+  "uangQris": 0,
+  "uangTunai": 0,
+  "uangMasuk": 0,
+  "upah": 0,
+  "pengeluaranLain": 0,
+  "pengeluaran": 0,
+  "untungBersih": 0
+ },
+ "rincianPengeluaran": [
+  {
+   "noPengeluaran": "KL-ARP-260701-1",
+   "tanggal": "2026-07-01",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260702-1",
+   "tanggal": "2026-07-02",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260702-2",
+   "tanggal": "2026-07-02",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 40000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260703-1",
+   "tanggal": "2026-07-03",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260704-1",
+   "tanggal": "2026-07-04",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260705-1",
+   "tanggal": "2026-07-05",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260705-2",
+   "tanggal": "2026-07-05",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 20000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260707-1",
+   "tanggal": "2026-07-07",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260708-1",
+   "tanggal": "2026-07-08",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260709-1",
+   "tanggal": "2026-07-09",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260709-2",
+   "tanggal": "2026-07-09",
+   "kategori": "LAINNYA",
+   "keterangan": "Es batu",
+   "nominal": 10000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260710-1",
+   "tanggal": "2026-07-10",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260711-1",
+   "tanggal": "2026-07-11",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260712-1",
+   "tanggal": "2026-07-12",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260712-2",
+   "tanggal": "2026-07-12",
+   "kategori": "LAINNYA",
+   "keterangan": "Plastik & karet",
+   "nominal": 10000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260713-1",
+   "tanggal": "2026-07-13",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260715-1",
+   "tanggal": "2026-07-15",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260715-2",
+   "tanggal": "2026-07-15",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 40000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260716-1",
+   "tanggal": "2026-07-16",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260717-1",
+   "tanggal": "2026-07-17",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260717-2",
+   "tanggal": "2026-07-17",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260718-1",
+   "tanggal": "2026-07-18",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260719-1",
+   "tanggal": "2026-07-19",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260720-1",
+   "tanggal": "2026-07-20",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260720-2",
+   "tanggal": "2026-07-20",
+   "kategori": "LAINNYA",
+   "keterangan": "Es batu",
+   "nominal": 10000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260721-1",
+   "tanggal": "2026-07-21",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260723-1",
+   "tanggal": "2026-07-23",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260723-2",
+   "tanggal": "2026-07-23",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 40000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260724-1",
+   "tanggal": "2026-07-24",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260725-1",
+   "tanggal": "2026-07-25",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260726-1",
+   "tanggal": "2026-07-26",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260726-2",
+   "tanggal": "2026-07-26",
+   "kategori": "LAINNYA",
+   "keterangan": "Plastik & karet",
+   "nominal": 10000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260727-1",
+   "tanggal": "2026-07-27",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260728-1",
+   "tanggal": "2026-07-28",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260728-2",
+   "tanggal": "2026-07-28",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260729-1",
+   "tanggal": "2026-07-29",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260730-1",
+   "tanggal": "2026-07-30",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260731-1",
+   "tanggal": "2026-07-31",
+   "kategori": "UPAH",
+   "keterangan": "Uang harian Bayu",
+   "nominal": 50000
+  },
+  {
+   "noPengeluaran": "KL-ARP-260731-2",
+   "tanggal": "2026-07-31",
+   "kategori": "LAINNYA",
+   "keterangan": "Beli areng",
+   "nominal": 40000
+  }
+ ]
+}
