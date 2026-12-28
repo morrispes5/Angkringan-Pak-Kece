@@ -3,7 +3,10 @@
 Aplikasi web untuk mencatat jualan harian Angkringan Pak Kece: berapa yang dibawa, berapa sisanya, dan berapa untung bersihnya per hari, minggu, bulan, dan tahun. Dibuat untuk UAS Rekayasa Perangkat Lunak KP146.
 
 - Spesifikasi lengkap: [PRD.md](PRD.md)
+- Cara memakai: [docs/panduan-pengguna.md](docs/panduan-pengguna.md)
 - Status pengerjaan: [docs/progress.md](docs/progress.md)
+- Hasil uji: [docs/tests/hasil-uji.md](docs/tests/hasil-uji.md) dan [tangkapan layar](docs/bukti/README.md)
+- Catatan untuk laporan UAS: [docs/untuk-laporan.md](docs/untuk-laporan.md)
 - Aturan kerja agent AI: [AGENTS.md](AGENTS.md)
 
 ## Menjalankan di komputer sendiri

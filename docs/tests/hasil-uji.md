@@ -1,10 +1,10 @@
 # Hasil uji
 
-Pengujian menyeluruh Milestone 9, dijalankan 28 Desember 2026.
+Pengujian menyeluruh, dijalankan 28 Desember 2026. Diulang seluruhnya setelah perbaikan pada Milestone 10, dan angka di bawah adalah hasil yang terakhir.
 
 | Hal | Keterangan |
 |---|---|
-| Kode yang diuji | Commit `ef06d10` pada PR Milestone 9 |
+| Kode yang diuji | Commit `421c151` pada PR Milestone 10 |
 | Tempat | Aplikasi lokal di Claude Code cloud: Node 22.24.0, PostgreSQL 16, Chromium (Playwright 1.63) |
 | Lebar layar | 390 piksel (ponsel) dan 1280 piksel (desktop) |
 | Data | Database uji terpisah, dibuat ulang setiap kali dijalankan. Tiap kasus memakai cabang sendiri |
@@ -28,7 +28,7 @@ Cara mengulang: `pnpm db:lokal`, lalu `pnpm test:e2e`. Nama tesnya diawali kode 
 | U-10 | Pergantian tahun 2025 ke 2026 | 10.000 dan 15.000 terpisah pada hari, bulan, dan tahun | Lulus |
 | U-11 | Sepuluh nilai sisa | Sepuluh laba tepat, di layar dan di server | Lulus |
 | U-12 | Pengelola mengisi formulir di ponsel | Hanya boleh diisi dari pengujian dengan pengelola sungguhan (Milestone 10) | Belum dijalankan |
-| U-13 | Rekap 365 hari dibuka sepuluh kali | Paling lama 2,0 detik di ponsel dan 1,6 detik di desktop | Lulus |
+| U-13 | Rekap 365 hari dibuka sepuluh kali | Paling lama 1,8 detik di ponsel dan 1,5 detik di desktop | Lulus |
 | U-14 | Membaca dan menyimpan tanpa sesi | Empat percobaan ditolak, data utuh | Lulus |
 | U-15 | Jaringan putus setelah mengirim, lima tanggal | Setelah dikirim ulang, lima tanggal masing-masing satu catatan utuh | Lulus |
 | U-16 | Catatan 26 Oktober 2026 | Omzet 350.000, setoran 241.000, laba 9.000, uang lebih 105.000 | Lulus |
@@ -53,8 +53,8 @@ Catatan U-21: tanggalnya belum terjadi, jadi catatannya disimpan lewat layanan y
 
 Waktu M3 dalam milidetik, dari membuka halaman sampai angka setahun tampil:
 
-- Ponsel: 1949, 1454, 1999, 1793, 1927, 1922, 2003, 1858, 1733, 1673
-- Desktop: 1140, 1005, 1103, 1088, 1040, 1069, 1602, 1027, 1045, 1066
+- Ponsel: 1385, 1138, 1271, 1409, 1302, 1158, 1809, 1793, 1347, 1267
+- Desktop: 1540, 974, 1029, 1044, 992, 961, 990, 1000, 1043, 972
 
 M3 diukur di aplikasi lokal. Di versi online belum diukur, karena database online hanya berisi 134 hari data demo.
 
@@ -63,9 +63,20 @@ M3 diukur di aplikasi lokal. Di versi online belum diukur, karena database onlin
 | Tes | Hasil |
 |---|---|
 | Tes unit | 186 dari 186 |
-| Tes integrasi dengan PostgreSQL | 156 dari 156, termasuk 18 jawaban API aplikasi Java |
-| Tes layar | 144 dari 144 |
+| Tes integrasi dengan PostgreSQL | 160 dari 160, termasuk 18 jawaban API aplikasi Java |
+| Tes layar | 150 dari 150 |
 | Lint, pemeriksaan tipe, dan build | Lulus |
+
+## Pencarian cacat secara acak
+
+Dijalankan pada Milestone 10, di luar tes tetap.
+
+| Cara | Jumlah | Temuan |
+|---|---|---|
+| Kiriman ngawur ke semua rute API | 2.149 kiriman, empat putaran | D-07. Setelah diperbaiki tidak ada lagi |
+| Simpan, koreksi, hapus, dan ganti harga secara acak, lalu dibandingkan dengan model hitungan terpisah | 898 simpanan, sekitar 2.900 hasil | Tidak ada selisih. Versi ringkasnya menjadi tes tetap (`simulasi.test.ts`) |
+| Pemakaian Catat Harian secara acak di layar, lalu dicocokkan dengan database | 768 langkah, 205 pencocokan | Tidak ada setelah perbaikan |
+| Nama panjang dan angka besar pada lebar 320 sampai 1280 piksel | 9 halaman, 5 lebar | D-06 |
 
 ## Perbandingan dengan aplikasi Java
 
@@ -85,7 +96,19 @@ Semua halaman dibandingkan pada 390 dan 1280 piksel dengan mencocokkan posisi, u
 
 ## Cacat yang ditemukan dan diperbaiki
 
-### "Buang isian" malah menyimpan
+| Nomor | Masalah | Status |
+|---|---|---|
+| D-01 | "Buang isian" malah menyimpan isian yang dibuang | Ditutup |
+| D-02 | Halaman berhenti memuat bila pindah tanggal selagi menyimpan | Ditutup |
+| D-03 | Layar berganti ke hari baru yang kosong saat menyimpan lewat tengah malam | Ditutup |
+| D-04 | Tanggal setelah catatan terakhir bertuliskan "Belum dicatat", seharusnya "Belum ada catatan" | Ditutup |
+| D-05 | Pengeluaran lain tanpa keterangan diterima, padahal laporan mewajibkannya | Ditutup |
+| D-06 | Grafik keluar dari kartunya di ponsel selebar 360 piksel | Ditutup |
+| D-07 | Teks berisi karakter kosong membuat server menjawab 500 | Ditutup |
+
+Setiap perbaikan dijaga tes otomatis. Tidak ada yang mengubah rumus laba.
+
+### Rincian D-01 dan D-02
 
 - **Gejala:** satu tes layar gagal sesekali di CI. Setelah menekan "Buang isian", formulir tanggal berikutnya tidak muncul.
 - **Penyebab:** dialog penjaga berada di dalam formulir catatan, dan React meneruskan `submit` dari dialog ke formulir induknya. Akibatnya isian yang mau dibuang ikut tersimpan. Bila jawaban simpan datang setelah halaman pindah tanggal, halaman baru berhenti memuat.
