@@ -1,368 +1,453 @@
-# Angkringan Pak Kece • PRD aplikasi keuangan satu cabang
+# PRD: Angkringan Pak Kece, pencatatan jualan harian
 
-**UAS Rekayasa Perangkat Lunak KP146 · 27 Desember 2026 · v1.1 · Cloud dan GitHub**
+UAS Rekayasa Perangkat Lunak KP146 · versi 2.0 · 28 Desember 2026
+Tim: Mochammad Rizki Anugrah dan Fazle Azka Machvianto
+Target internal 7 Januari 2027. Batas pengumpulan 8 Januari 2027 pukul 23.59 WIB.
 
-Target internal 7 Januari 2027. Batas pengumpulan 8 Januari 2027 pukul 23.59 WIB. Dokumen ini menetapkan pekerjaan dan kriteria penerimaan. Implementasi, pengujian dan rilis perlu dibuktikan per versi.
+Dokumen terkait: [laporan](https://docs.google.com/document/d/1vz01JBTbDjxyISHAn-Bfsy6koOqCota-mLgMBw63HbM/edit) dan [soal UAS](https://drive.google.com/file/d/153ORBb42JzuMuAdOeDthuQRXOmC71isf/view). Kode KF, KN, U, dan M di sini sama dengan kode di laporan. Aturan kerja agent ada di [AGENTS.md](AGENTS.md).
 
-[Rancangan Bab I–IX dan tabel acuan](https://docs.google.com/document/d/1vz01JBTbDjxyISHAn-Bfsy6koOqCota-mLgMBw63HbM/edit) · [Instruksi UAS](https://drive.google.com/file/d/153ORBb42JzuMuAdOeDthuQRXOmC71isf/view)
+## 1. Ringkasan produk
 
-## 0. Cara kerja cloud dan GitHub
+Angkringan Pak Kece Cabang Arya Putra mengambil makanan dari pusat, menjualnya, lalu mengembalikan sisanya. Yang disetor ke pusat hanya harga barang yang laku, jadi sisa bukan kerugian cabang. Catatan selama ini dibuat di Excel, padahal pengelola kesulitan memakainya.
 
-**Keputusan proyek.** Seluruh pengembangan, pengujian, review dan deployment harus bisa dilakukan dari browser atau agent cloud tanpa instalasi di komputer pribadi. GitHub menjadi sumber resmi kode, migrasi, keputusan, status dan bukti teknis. Google Drive menyimpan soal, naskah laporan, presentasi dan bukti lapangan berizin. Simpan tautan ke bukti privat di indeks terbatas. Jangan unggah data sensitif ke repo atau PR.
+Aplikasi ini menggantikan Excel dengan satu formulir per hari. Pengelola mengisi Bawa, Sisa, dan biaya. Aplikasi menghitung laku, setoran, dan untung bersih, lalu menyusun rekap harian, mingguan, bulanan, dan tahunan yang bisa diunduh sebagai CSV.
 
-**Status awal.** Ini spesifikasi implementasi. Isi URL repo, cabang utama, URL preview dan produksi di README setelah diverifikasi. Instruksi GitHub berikut adalah pilihan tim untuk menghasilkan bukti UAS. Dosen tidak mewajibkan vendor tertentu.
+Ukuran keberhasilan: pengelola menyimpan lima menu, upah, dan satu pengeluaran lewat ponsel dalam lima menit tanpa bantuan, dan semua angka cocok dengan hitungan manual.
 
-### Mulai dari workspace kosong
+**Di luar cakupan:** transaksi per pembeli, pembayaran otomatis, mutasi QRIS dari bank, mode offline, stok berjalan, impor arsip Excel, unggah foto menu, dan perbedaan hak akses antarakun.
 
-1. Pilih repo GitHub privat yang benar dan pastikan anggota yang berhak dapat mengaksesnya. Tempatkan PRD.md dan AGENTS.md di root. Catat URL repo di README. Periksa remote dan cabang default sebelum menulis. Gunakan nama cabang default aktual jika berbeda dari main.
-2. Gunakan Codespaces sebagai lingkungan browser acuan atau agent cloud terhubung ke repo yang sama. Buat .devcontainer/devcontainer.json dengan Node LTS dan pnpm yang dipatok sesuai package.json. Sediakan scripts/bootstrap.sh yang aman dijalankan berulang. Saat repo baru belum memiliki manifest, jelaskan tahap inisialisasi di README. Setelah scaffold, gunakan pnpm install --frozen-lockfile. Jangan menjalankan migrasi atau seed otomatis saat workspace dibuka.
-3. Sediakan pnpm dev:cloud untuk UI dan API Node dalam workspace cloud melalui satu origin atau proxy /api. Gunakan port privat yang diteruskan, URL HTTPS aktual workspace untuk autentikasi dan origin eksplisit. Jangan mengekspos port basis data. Bila preview privat tidak mendukung sesi di perangkat lain, pakai deployment preview terproteksi dengan data simulasi.
-4. Setup wajib berhasil untuk build dan unit test tanpa kredensial produksi. Jika agent tidak memiliki akses DB, gunakan PostgreSQL sementara di CI dan laporkan integrasi Neon yang belum diuji. Jangan menganggap secret dari satu layanan tersedia di layanan lain.
-5. **Uji penerimaan cloud** — mulai workspace kedua dari branch yang sudah didorong ke GitHub. Ikuti README tanpa file dari sesi pertama. Jalankan bootstrap, lint, typecheck, unit test, build dan smoke test UI/API. Buktikan agent lain dapat melanjutkan dari handoff dengan hasil konsisten. Catat SHA, URL run dan kendala.
+## 2. Aplikasi acuan
 
-### Pembagian konfigurasi dan rahasia
+Folder `referensi/` berisi aplikasi acuan yang sudah berjalan. Aplikasi baru harus menghasilkan fitur, susunan layar, teks, dan angka yang sama. Cara mengambilnya ada di AGENTS.md.
 
-| Tempat | Isi yang diperlukan | Batas akses |
-|---|---|---|
-| GitHub Actions Variables | NODE_VERSION, PNPM_VERSION, nilai konfigurasi publik bila diperlukan | Selaraskan dengan versi dalam repo. Gunakan vars untuk nilai nonrahasia |
-| Actions repository secrets | Hanya token layanan uji bersama yang benar-benar diperlukan | Mulai tanpa token tambahan. Gunakan GITHUB_TOKEN bawaan dengan contents: read untuk checkout |
-| Actions Environment test | TEST_DATABASE_URL bila memakai Neon uji, kredensial akun E2E simulasi bila dibutuhkan | Petakan ke DATABASE_URL hanya di langkah integrasi tepercaya. CI umum memakai DB sementara |
-| Actions Environment production | MIGRATION_DATABASE_URL dengan hak migrasi terbatas bila migrasi dijalankan oleh Actions | Hanya job rilis yang dilindungi. Batasi ke ref tepercaya dan approval bila tersedia |
-| Codespaces Secrets atau secret store agent | DATABASE_URL dev dan BETTER_AUTH_SECRET dev | Batasi ke repo ini. Sediakan BETTER_AUTH_URL sesuai port privat. Jangan gunakan akun produksi |
-| Vercel Preview | DATABASE_URL preview, BETTER_AUTH_SECRET preview, BETTER_AUTH_URL preview | Dataset simulasi terpisah. Jangan mengirim secret ke preview kode tak tepercaya |
-| Vercel Production | DATABASE_URL runtime dengan hak minimum, BETTER_AUTH_SECRET produksi, BETTER_AUTH_URL produksi | Hanya fungsi server produksi. Pisahkan hak runtime dari migrasi |
+| Yang ditiru | Lihat di |
+|---|---|
+| Tampilan dan perilaku tiap halaman | `referensi/kode/src/main/resources/static/js/views/` dan `referensi/layar/` |
+| Ukuran, jarak, dan susunan di ponsel | `referensi/kode/src/main/resources/static/css/app.css` |
+| Gambar menu dan ikon lampu | `js/gambar.js` dan `js/icons.js` di folder yang sama |
+| Aturan bisnis dan pesan kesalahan | `referensi/kode/src/main/java/.../service/` |
+| Angka yang benar | `referensi/pembanding/*.json` |
 
-Jangan simpan token GitHub pribadi untuk checkout biasa. Gunakan integrasi Git Vercel agar token deploy tidak perlu disalin ke Actions. Untuk tiap nama, dokumentasikan pemilik, lingkup, konsumen, waktu rotasi dan cara memeriksa ketersediaan tanpa menampilkan nilainya. Simpan contoh kosong di .env.example. Abaikan .env*, kecuali .env.example, serta .vercel/, dump, sesi browser, trace mentah dan log sensitif. Jangan kirim nilai rahasia ke browser, VITE_*, prompt, artifact, screenshot atau output debug. Bila bocor, hentikan job, cabut atau rotasi, tinjau akses dan catat insiden tanpa nilainya.
+## 3. Perbedaan yang disengaja
 
-### Siklus Issue → perubahan → bukti → rilis
+Hanya butir di tabel ini yang boleh berbeda dari acuan.
 
-- Buat delapan GitHub Milestones sesuai bagian 5. Satu Issue per tujuan yang dapat diverifikasi. Gunakan template fitur dan bug berisi KF, U, WBS, kriteria selesai, PIC manusia dan risiko. GitHub Projects memakai kolom Backlog, Ready, In progress, Review, Blocked, Done. Bila Projects tidak tersedia, gunakan label status pada Issues.
-- Gunakan cabang m04/123-simpan-harian untuk contoh Issue 123. Buka draft PR saat pekerjaan belum lengkap. Isi .github/pull_request_template.md dengan Issue, dampak bisnis, perubahan skema, tes, bukti, handoff, log AI dan rollback. Simpan keputusan lintas sesi di docs/decisions/. GitHub mencatat kontribusi manusia melalui Issue, review dan commit. Jangan mengatribusikan keluaran AI sebagai kerja mandiri anggota.
-- Konfigurasi ruleset main bila didukung dengan PR, status checks dan review anggota lain. Larang force push. Tambahkan CODEOWNERS untuk workflow, autentikasi dan migrasi setelah username diverifikasi. Bila fitur berbayar tidak tersedia, catat review manual dan URL checks sebelum merge. Aktifkan secret scanning, push protection dan Dependabot bila tersedia.
-- **ci.yml** pada pull_request dan push ke main menjalankan lint, typecheck, unit test, build, integrasi dengan PostgreSQL sementara dan pemeriksaan dokumentasi. Pisahkan tahap yang belum tersedia sebagai pekerjaan terbuka. Gunakan permissions minimum, timeout, versi action yang dipatok ke SHA tepercaya dan batalkan run PR usang. Jangan menjalankan kode PR dengan pull_request_target atau secret produksi.
-- **docs-check** membandingkan base dan head PR dengan riwayat Git yang cukup. Jika ada perubahan di luar dokumentasi, wajib ada entri baru docs/handoffs/ dan pembaruan docs/progress.md. Validasi kolom, referensi Issue dan bukti atau alasan belum diuji. Periksa log AI untuk perubahan berbantuan AI. Kecualikan PR murni dokumentasi dari kewajiban handoff berulang. Uji aturan dengan contoh PR kode tanpa handoff yang harus gagal dan PR lengkap yang harus lolos.
-- **integration.yml** pada ref tepercaya menjalankan migrasi di DB uji, tes Neon dan E2E dengan akun simulasi. Isolasi data per run atau antrekan dengan concurrency. Bersihkan fixture uji setelah job, termasuk saat gagal. Simpan ringkasan tes tersamarkan dan tautan run. Arsipkan bukti penting sebelum artifact kedaluwarsa.
-- **release.yml** dipicu manual dari main untuk SHA yang sudah ditinjau. Jalankan preflight, migrasi kompatibel bila perlu, dan verifikasi rilis. Gunakan satu jalur deploy melalui Vercel Git. Atur branch produksi khusus release yang hanya dimajukan ke SHA lolos uji setelah migrasi berhasil. Jangan membiarkan merge main memicu produksi lebih awal. Jika perpindahan branch dilakukan manual oleh maintainer, workflow cukup memeriksa SHA dan mencatat persetujuan. Jangan memberikan hak tulis pada CI umum. Antrekan rilis tanpa membatalkan migrasi aktif.
-- Catat tag, commit, URL deployment, hasil smoke test dan rollback di GitHub Releases serta docs/releases/. Uji akses penilai tanpa memberi hak admin. Bila repository privat, siapkan akses terotorisasi atau arsip sumber bersih sesuai instruksi dosen.
-
-Referensi teknis tim — [GitHub Actions Secrets](https://docs.github.com/en/actions/concepts/security/secrets), [Codespaces Secrets](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces), [lingkungan Vercel](https://vercel.com/docs/deployments/environments).
-
-## 1. Tujuan dan batas produk
-
-Saat tutup lapak pengelola tahu berapa makanan yang dibawa dan dikembalikan. Ia perlu mengetahui setoran ke pusat, laba setelah biaya dan kecocokan uang yang diterima. Satu formulir ponsel menggantikan perhitungan rumus manual. Pemilik dapat menelusuri angka rekap sampai rincian hari asalnya.
-
-**Sasaran utama** — pengelola mampu menyimpan lima menu, upah dan satu biaya dalam 300 detik tanpa arahan. Hasil harus cocok dengan hitungan independen. Ukur waktu kerja lama secara terpisah sebelum menyatakan ada penghematan.
-
-**Keputusan yang perlu konfirmasi lapangan** — siapa boleh mengoreksi, tanggal kerja setelah tengah malam, rusak atau konsumsi sendiri, pembulatan harga, jenis pembayaran dan kestabilan koneksi. Catat peran, tanggal, izin, jawaban, keputusan dan KF terkait. Untuk simulasi gunakan hari buka lapak WIB dan asumsi seluruh selisih bawa dengan sisa adalah penjualan. Jika ada barang rusak, hentikan penggunaan angka tersebut untuk setoran riil sampai rumus disepakati dan diuji ulang.
-
-**Cakupan rilis** — satu lapak, akun undangan, rupiah utuh dan koneksi internet. Tunda transaksi per pembeli, pembayaran otomatis, sinkronisasi offline, gambar produk, banyak cabang, impor arsip, peringkat menu dan ekspor spreadsheet.
-
-## 2. Alur pengguna dan syarat penerimaan
-
-| ID | Tindakan | Hasil yang harus terlihat | Uji |
+| Bagian | Acuan | Aplikasi baru | Alasan |
 |---|---|---|---|
-| KF-01 | Masuk dan keluar | Sesi diperlukan di halaman dan API. Keluar membersihkan data privat | U-01, U-14 |
-| KF-02 | Buat, ubah, nonaktifkan menu | Kode unik setelah trim dan kapitalisasi. Nama, kategori, harga jual dan setor wajib. Riwayat tetap utuh | U-02, U-08 |
-| KF-03 | Pilih tanggal, isi bawa dan sisa | Laku dihitung otomatis. Kesalahan menunjuk baris dan kolom | U-03 |
-| KF-04 | Isi upah dan daftar biaya | Setiap biaya punya keterangan dan nominal. Upah dihitung sekali | U-05 |
-| KF-05 | Periksa hasil | Tampilkan omzet, setoran, laba kotor, biaya dan laba bersih termasuk rugi | U-04, U-11 |
-| KF-06 | Cocokkan penerimaan | Kosong berbeda dari nol. Selisih ditunjukkan tanpa mengubah laba | U-06 |
-| KF-07 | Simpan atau koreksi | Satu catatan per tanggal, versi dan harga historis terlindungi | U-07, U-15 |
-| KF-08 | Telusuri rekap | Hari, minggu, bulan, tahun dan rincian tanggal konsisten | U-09, U-10, U-13 |
+| Stack | Java dan MySQL | React dan Neon PostgreSQL | Keputusan tim |
+| Unduhan | Excel (.xlsx) | CSV. Tombol dan teks Tutorial ikut berubah menjadi "Unduh CSV" | Kebutuhan pengelola dan KF-09 |
+| Masuk | Sesi 8 jam | Tetap masuk di perangkat yang sama | Permintaan pemilik repo |
+| Pengeluaran lain | Satu baris per hari | Beberapa baris, masing-masing punya keterangan dan nominal | KF-04 |
+| QRIS dan tunai kosong | Disimpan sebagai 0 | Disimpan kosong dengan status "Belum diperiksa" | KF-06 |
+| Rincian hasil di formulir | Bawa, sisa, laku, setor, untung bersih | Ditambah omzet, untung barang, dan total pengeluaran di atas tombol simpan | KF-05 |
+| Koreksi bersamaan | Simpanan terakhir menimpa | Ditolak bila catatan sudah diubah dari perangkat lain | Laporan 3.6 |
+| Harga historis saat laku 0 | Harga jual lama hilang, sehingga koreksi memakai harga baru | Harga jual tetap tersimpan walau laku 0 | Memperbaiki cacat di acuan, lihat bagian 6 |
+| Tanggal kosong setelah catatan terakhir | "Belum dicatat" | "Belum ada catatan" | Laporan 2.8 |
+| Sisa yang belum diisi | Dianggap 0 | Wajib diisi bila Bawa terisi | Laporan 2.5 |
+| Isian yang belum tersimpan | Hilang saat pindah tanggal | Ada konfirmasi, dan tombol "Coba lagi" saat jaringan putus | KN-05 |
+| Akun | Kata sandi minimal 6 karakter, nama pengguna sampai 50 karakter | Kata sandi minimal 8, nama pengguna sampai 30 | Aplikasi terbuka di internet dan mengikuti batas Better Auth |
+| Warna | Oranye dan cokelat | Palet baru di bagian 7, bisa dikembalikan lewat satu berkas | Keputusan pemilik repo |
 
-### Rancangan layar
+## 4. Fungsi dan syarat penerimaan
 
-- **Masuk** — email, kata sandi, tombol masuk, pesan gagal yang tidak membocorkan daftar akun. Tidak ada pendaftaran publik. Usulan peran awal adalah pengelola dengan hak tulis dan pemilik dengan hak baca. Konfirmasi sebelum memberikan akun nyata.
-- **Beranda** — tanggal WIB, status pencatatan, laba bersih dan setoran. Aksi utama berubah dari “Catat hari ini” menjadi “Buka catatan” bila sudah ada data.
-- **Menu** — cari nama atau kode, filter aktif, tampilkan kedua harga, beri penjelasan saat menonaktifkan. Tanggal baru hanya menawarkan menu aktif.
-- **Catat** — pilih tanggal dahulu. Muat catatan tersimpan sebelum membuat isian baru. Kartu per menu berisi dua input numerik sejajar dan laku otomatis. Lanjutkan ke upah, tambah biaya, tunai dan QRIS opsional. Ringkasan tetap terlihat saat menggulir. Setelah simpan tampilkan hasil server dan waktu simpan. Konfirmasi sebelum meninggalkan perubahan.
-- **Rekap** — tombol periode, pemilih tanggal acuan, total, grafik laba dan daftar hari yang bisa dibuka. Tampilkan nol hanya pada hari tercatat. Hari tanpa transaksi tersimpan bertuliskan “Belum ada catatan”. Grafik memiliki alternatif tabel.
-- Uji pada lebar 360, 390, 768 dan 1280 piksel. Label tetap terlihat saat mengetik, target sentuh minimal 44 px, fokus keyboard jelas. Tampilkan kesalahan dengan teks. Saat jaringan putus, pertahankan formulir di memori dan tawarkan “Coba lagi”. Jangan tampilkan sukses sebelum ada konfirmasi.
+| Kode | Fungsi | Syarat penerimaan | Uji |
+|---|---|---|---|
+| KF-01 | Masuk dan keluar | Masuk dengan nama pengguna dan kata sandi. Tetap masuk setelah peramban ditutup. Setelah keluar, halaman dan API meminta masuk lagi | U-01, U-14 |
+| KF-02 | Kelola menu dan kategori | Gambar, kode, nama, kategori, harga jual, harga setor. Kode dan nama unik. Menu yang pernah dicatat dan kategori yang dipakai tidak bisa dihapus | U-02, U-08 |
+| KF-03 | Catat Bawa dan Sisa | Laku muncul otomatis. Tanggal mendatang, menu ganda, dan sisa berlebih ditolak | U-03 |
+| KF-04 | Catat upah dan pengeluaran lain | Upah terisi dari cabang dan bisa diubah. Setiap pengeluaran lain dikurangkan satu kali | U-05 |
+| KF-05 | Hitung hasil | Omzet, setoran, untung barang, dan untung bersih tampil. Rugi tampil negatif | U-04, U-11, U-16 |
+| KF-06 | Cocokkan uang | Tampil kurang, lebih, atau pas. Selisih tidak mengubah laba | U-06, U-16 |
+| KF-07 | Simpan, koreksi, hapus catatan | Membuka tanggal yang sama memuat isian lama. Selalu satu catatan per cabang per tanggal | U-07, U-15 |
+| KF-08 | Rekap | Harian, mingguan, bulanan, tahunan. Baris harian bisa diklik untuk membuka catatannya | U-09, U-10, U-13 |
+| KF-09 | Unduh CSV | Empat periode terbuka rapi di Excel dan jumlahnya sama dengan layar | U-17 |
+| KF-10 | Beranda | Untung bersih hari ini, minggu ini, bulan ini, tahun ini, dan grafik tujuh hari | U-18 |
+| KF-11 | Kelola dan pilih cabang | Catatan dan upah bawaan terpisah per cabang. Pilihan terakhir diingat | U-19 |
+| KF-12 | Kelola akun | Nama pengguna unik. Akun yang sedang dipakai atau pernah mencatat tidak bisa dihapus | U-20 |
+| KF-13 | Analisis | Untung per bulan dan per tanggal, hari libur, hari terbaik, menu paling laku | U-21 |
 
-## 3. Perhitungan dan data pembanding
+Istilah "laba" di laporan sama dengan "untung" di layar. Laba kotor sama dengan untung barang. Layar memakai kata "untung" seperti acuan.
 
-Gunakan integer rupiah dengan pemeriksaan batas aman pada input, hasil kali dan total. Simpan uang sebagai BIGINT, jumlah sebagai integer nonnegatif. Tolak pecahan, tanggal tidak valid atau melewati hari ini di Asia/Jakarta, menu ganda, baris kosong dan sisa di atas bawa. Jangan otomatis menjadikan isian yang belum lengkap sebagai nol.
+## 5. Halaman
 
-- Laku per menu = bawa − sisa. Omzet = Σ(laku × harga jual). Setoran = Σ(laku × harga setor).
-- Laba kotor = omzet − setoran. Biaya = upah + Σ(rincian biaya). Laba bersih = laba kotor − biaya.
-- Bila salah satu pembayaran null, selisih juga null dan status “Belum diperiksa”. Selain itu selisih = tunai + QRIS − omzet. Tampilkan “Sesuai”, “Kurang” atau “Lebih” beserta nominal.
-- Rekap menjumlahkan hasil setiap hari. Agregasikan detail dan biaya secara terpisah sebelum digabung. Tunjukkan jumlah hari dengan kas belum diperiksa. Minggu dimulai Senin. Gunakan batas awal inklusif dan awal periode berikutnya eksklusif.
+Navigasi berada di sisi kiri pada layar lebar dan di bawah pada ponsel: Beranda, Catat Harian, Analisis, Data, Tutorial. Pemilih cabang selalu terlihat di atas. Di bawah 900 piksel susunan berubah ke mode ponsel seperti di `app.css`.
 
-| Contoh | Bawa | Sisa | Laku | Jual | Setor | Omzet | Setoran |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Sate | 40 | 10 | 30 | 3.000 | 2.000 | 90.000 | 60.000 |
-| Nasi | 25 | 5 | 20 | 5.000 | 3.500 | 100.000 | 70.000 |
+| Rute | Halaman | Isi pokok |
+|---|---|---|
+| `/masuk` | Masuk | Nama pengguna, kata sandi dengan tombol Lihat, ilustrasi lampu dan makanan |
+| `/beranda` | Beranda | Salam, kartu hari ini (untung atau "Belum dicatat"), tiga kartu periode, grafik tujuh hari |
+| `/catat?tanggal=` | Catat Harian | Navigasi tanggal, kartu per menu dengan tombol tambah dan kurang, upah, daftar pengeluaran lain, cek uang, bilah ringkasan, simpan, hapus |
+| `/analisis?bulan=` | Per bulan & hari | Pilih tahun, kartu ringkasan, untung per bulan, menu paling laku, lalu rincian satu bulan per tanggal |
+| `/rekap` | Rekap mingguan / tahunan | Pilih periode, kartu ringkasan, tabel dengan baris TOTAL, tabel per menu, Unduh CSV |
+| `/data/menu` | Menu | Daftar bergambar, tambah, ubah, hapus, pratinjau untung per porsi |
+| `/data/kategori` | Kategori | Tambah, ubah, hapus. Mengubah nama ikut mengubah menu yang memakainya |
+| `/data/cabang` | Cabang | Tambah, ubah, hapus, pakai |
+| `/data/admin` | Admin | Tambah, ubah nama atau kata sandi, hapus |
+| `/tutorial` | Tutorial | Delapan langkah, contoh hitungan, arti kolom, tanya jawab |
 
-Omzet Rp190.000 dan setoran Rp130.000 menyisakan Rp60.000. Kurangi upah Rp25.000 dan arang Rp7.000 sehingga laba Rp28.000. Tunai Rp120.000 dan QRIS Rp68.000 berarti kurang Rp2.000. Setelah sisa sate menjadi 12, omzet Rp184.000, setoran Rp126.000 dan laba Rp26.000. Dengan kas yang sama ada kelebihan Rp4.000.
+Perilaku penting:
 
-## 4. Arsitektur dan kontrak implementasi
+- Bawa kosong untuk semua menu berarti libur. Tombol Simpan mati dan upah tidak dihitung.
+- Sisa lebih besar dari bawa menandai kotaknya merah dan mematikan Simpan.
+- Tombol Enter pindah ke isian berikutnya dan tidak menyimpan.
+- Bila Bawa terisi dan Sisa masih kosong, minta pengguna mengisinya. Ketik 0 bila habis. Jangan menganggapnya 0 diam-diam.
+- Bila simpan gagal karena jaringan, isian tetap ada dan muncul tombol "Coba lagi". Pesan berhasil hanya muncul setelah server menjawab.
+- Berpindah tanggal atau halaman saat ada isian yang belum disimpan meminta konfirmasi.
+- Target sentuh minimal 44 piksel. Fokus papan ketik terlihat. Grafik punya tabel sebagai pendamping.
 
-Satu repositori GitHub dengan pnpm dan TypeScript strict. React + Vite untuk antarmuka. Tailwind CSS, shadcn/ui dan Lucide React membentuk komponen. Muat Recharts hanya pada halaman rekap. Vercel menyajikan aset dan Vercel Functions Node.js pada origin yang sama. API REST menggunakan Better Auth, Zod, Drizzle ORM dan Neon PostgreSQL.
+## 6. Aturan bisnis
+
+### Rumus
+
+- Laku = bawa − sisa
+- Omzet = jumlah laku × harga jual
+- Setoran = jumlah laku × harga setor
+- Untung barang = omzet − setoran
+- Pengeluaran = upah + jumlah pengeluaran lain
+- **Untung bersih = untung barang − pengeluaran**
+- Uang masuk = QRIS + tunai. Selisih kas = uang masuk − omzet
+
+Selisih kas hanya informasi. Bila QRIS atau tunai kosong, selisihnya kosong dan statusnya "Belum diperiksa". Untuk rekap, uang masuk menjumlahkan nilai yang terisi, selisih kas hanya memakai hari yang keduanya terisi, dan jumlah hari yang belum diperiksa ikut ditampilkan.
+
+### Contoh wajib
+
+| Menu | Bawa | Sisa | Laku | Jual | Setor |
+|---|---:|---:|---:|---:|---:|
+| Sate | 40 | 10 | 30 | 3.000 | 2.000 |
+| Nasi | 25 | 5 | 20 | 5.000 | 3.500 |
+
+Omzet 190.000, setoran 130.000, untung barang 60.000. Upah 25.000 dan arang 7.000 membuat untung bersih **28.000**. Tunai 120.000 dan QRIS 68.000 berarti kurang 2.000. Setelah sisa sate dikoreksi menjadi 12, untung bersih menjadi **26.000**.
+
+### Tanggal dan periode
+
+- Hari ini dihitung di zona Asia/Jakarta. Server Vercel berjalan dalam UTC, jadi jangan memakai tanggal server langsung. Buat satu fungsi `hariIni()` yang jamnya bisa diganti saat tes.
+- Minggu dimulai Senin. Bulan dan tahun mengikuti kalender.
+- Rekap mingguan dibatasi bulan yang dipilih. Minggu yang terpotong hanya menjumlahkan tanggal di bulan itu, sama seperti acuan.
+- Tanggal kosong di antara catatan pertama dan terakhir berstatus LIBUR. Tanggal di luar rentang itu berstatus NANTI. Keduanya tidak mengurangi laba.
+- Rata-rata dibagi jumlah hari jualan. Pembulatan memakai setengah menjauhi nol, termasuk untuk nilai negatif. `Math.round` di JavaScript membulatkan −2,5 menjadi −2, jadi perlu fungsi sendiri.
+
+### Menyimpan catatan
+
+1. Periksa sesi dan isian. Minimal satu menu punya bawa lebih dari 0. Menu dengan bawa 0 tidak disimpan.
+2. Buka transaksi database dan kunci pasangan cabang dan tanggal, misalnya dengan `pg_advisory_xact_lock`.
+3. Bandingkan `diubahPada` dari formulir dengan yang tersimpan. Bila berbeda, bandingkan isinya. Isi yang sama persis berarti kiriman ulang setelah jaringan putus, jadi kembalikan catatan yang ada dengan status 200. Isi yang berbeda ditolak dengan status 409.
+4. Pakai harga yang sudah tersimpan untuk menu yang sebelumnya ada di catatan itu. Pakai harga menu saat ini untuk baris baru.
+5. Tulis pembelian, penjualan, retur, dan pengeluaran. Satu kegagalan membatalkan semuanya.
+6. Kembalikan catatan hasil baca ulang dari database.
+
+**Harga saat laku 0.** Simpan baris `detail_penjualan` untuk semua menu yang dibawa, termasuk yang laku 0. Dengan begitu harga jualnya tidak hilang saat catatan dikoreksi. Uji kasusnya: simpan sate bawa 10 sisa 10, naikkan harga menjadi 3.500, lalu koreksi sisa menjadi 6. Omzet harus 12.000, bukan 14.000.
+
+### Data master
+
+- Kode menu dibuat otomatis `MN-001` dan seterusnya, boleh diganti saat menambah, dan disimpan dalam huruf besar. Setelah itu kode tidak bisa diubah.
+- Harga jual tidak boleh lebih kecil dari harga setor.
+- Pilihan gambar: nasi, sate, bacem, gorengan, kepala, sosis, mie, telur, minuman, lainnya.
+- Kode cabang 2 sampai 5 huruf atau angka. Cabang terakhir dan cabang yang punya catatan tidak bisa dihapus.
+- Nama pengguna 3 sampai 30 karakter berisi huruf kecil, angka, titik, dan garis bawah.
+- Nama menu, kategori, cabang, dan akun dianggap sama walau huruf besar dan kecilnya berbeda. PostgreSQL membedakannya secara bawaan, jadi pakai indeks unik pada `lower(...)`.
+
+## 7. Tampilan
+
+Pakai huruf Plus Jakarta Sans dari paket `@fontsource`, sudut kartu 18 piksel, dan ukuran dari `app.css`. Semua warna ditaruh di satu berkas `src/styles/tema.css` sebagai variabel. Komponen dan grafik hanya memakai variabel itu.
+
+| Variabel | Palet baru | Palet acuan |
+|---|---|---|
+| `--bg` | `#F4F8F9` | `#FAF6F1` |
+| `--surface-2` | `#E8F0F2` | `#F5EEE6` |
+| `--line` | `#D9E5E8` | `#EDE4D9` |
+| `--accent` | `#0E6E83` | `#E2700E` |
+| `--accent-2` | `#0A5667` | `#C95F06` |
+| `--accent-soft` | `#DDF0F4` | `#FDEEDD` |
+| `--accent-terang` (menu aktif di latar gelap) | `#4FC3D9` | `#E2700E` |
+| `--dark` | `#10242B` | `#221B16` |
+| `--dark-2` | `#1B343D` | `#30271F` |
+
+Hijau untung `#23884F`, merah rugi `#C63D2F`, dan warna gambar makanan sama di kedua palet. Sediakan keduanya lewat atribut `data-tema="baru"` atau `data-tema="acuan"` pada elemen `<html>`. Bawaannya `baru`. Tidak perlu tombol ganti tema di layar.
+
+## 8. Arsitektur
 
 ```mermaid
 flowchart TD
-  P["Ponsel pengelola"] --> UI["React dan Vite"]
-  UI -->|HTTPS| API["Vercel Functions"]
-  API --> A["Better Auth"]
-  API --> V["Zod dan layanan keuangan"]
+  P["Ponsel pengelola"] --> UI["React + Vite"]
+  UI -->|HTTPS /api| API["Vercel Function + Hono"]
+  API --> A["Better Auth: sesi"]
+  API --> V["Zod + layanan keuangan"]
   V --> D["Drizzle ORM"]
   A --> D
   D --> N["Neon PostgreSQL"]
 ```
 
-Pisahkan src/features untuk layar, shared/domain untuk rumus murni, shared/contracts untuk skema, api untuk handler, server untuk akses sesi dan repositori, drizzle untuk migrasi, tests untuk unit, integrasi dan E2E, docs untuk bukti yang sudah disamarkan. Jangan impor modul server ke browser.
-
-### Model relasional usulan
-
-```mermaid
-erDiagram
-  ACCOUNT ||--|| PROFILE : memiliki
-  PROFILE ||--o{ DAILY : mencatat
-  DAILY ||--|{ ITEM : memuat
-  MENU ||--o{ ITEM : dirujuk
-  DAILY ||--o{ EXPENSE : membebankan
-  DAILY ||--o{ REVISION : merekam
+```text
+api/index.ts          satu fungsi Vercel yang menjalankan aplikasi Hono
+server/               rute, layanan, repositori, sesi, dan skema Drizzle
+shared/domain/        rumus, tanggal, pembulatan. Tanpa akses jaringan atau database
+shared/kontrak/       skema Zod dan tipe yang dipakai klien dan server
+src/                  halaman, komponen, tema, dan klien API
+drizzle/              migrasi
+scripts/              isi data demo, buat akun, data uji 365 hari
+tests/                unit, integrasi, e2e
+docs/                 progres, log AI, hasil uji, panduan
 ```
 
-ACCOUNT di diagram mewakili identitas pengguna Better Auth. PROFILE.user_id merujuk user.id, unik, dengan role dan active. Kelola skema autentikasi melalui adapter dan migrasinya.
+Keputusan teknis:
 
-| Tabel | Kolom dan batasan utama |
+- **Satu fungsi Vercel.** Semua rute lewat `api/index.ts`, karena paket Hobby membatasi jumlah fungsi per deployment. `vercel.json` mengarahkan `/api/*` ke fungsi itu dan rute lain ke `index.html`.
+- **Driver `pg` lewat TCP.** Driver yang sama dipakai di PostgreSQL lokal, CI, dan Neon. Driver HTTP Neon tidak dipakai karena tidak mendukung transaksi interaktif. Runtime memakai alamat Neon yang ber-pool, migrasi memakai alamat langsung.
+- **Pengembangan tanpa Neon.** Mesin Claude Code cloud sudah membawa PostgreSQL 16 yang dinyalakan dengan `service postgresql start`. Semua tes dan pengembangan memakai database lokal ini. Jaringannya belum tentu membuka Neon, jadi jangan bergantung padanya.
+- **Wilayah.** Fungsi Vercel dan Neon sama-sama di Singapura.
+- **Impor modul server.** Fungsi Vercel berjalan sebagai ESM. Tulis akhiran `.js` pada impor relatif di `api/`, `server/`, dan `shared/`, dan jangan memakai alias path di sana. Periksa dengan deployment sungguhan di Milestone 4.
+
+### Database
+
+Dua belas tabel usaha dengan kunci alami, sama seperti acuan, ditambah tabel milik Better Auth.
+
+| Tabel | Kunci utama | Kolom lain |
+|---|---|---|
+| `cabang` | `kode_cabang` | `nama_cabang` unik, `alamat` |
+| `pengaturan` | `kode_cabang` FK | `upah_harian` bawaan 50.000 |
+| `admin` | `username` | `nama_lengkap`, `id_autentikasi` FK unik ke pengguna Better Auth, `dibuat_pada` |
+| `kategori_menu` | `nama_kategori` | |
+| `menu` | `kode_menu` | `nama_kategori` FK, `nama_menu` unik, `harga_beli`, `harga_jual`, `gambar` |
+| `pembelian` | `no_pembelian` | `kode_cabang`, `username`, `tanggal` |
+| `detail_pembelian` | `no_pembelian`, `kode_menu` | `qty` > 0, `harga_beli` |
+| `penjualan` | `no_nota` | `kode_cabang`, `username`, `tanggal`, `uang_qris` dan `uang_tunai` boleh NULL, `diubah_pada` |
+| `detail_penjualan` | `no_nota`, `kode_menu` | `qty` ≥ 0, `harga_jual`, `harga_beli` |
+| `retur` | `no_retur` | `kode_cabang`, `username`, `tanggal` |
+| `detail_retur` | `no_retur`, `kode_menu` | `qty` > 0, `harga_beli` |
+| `pengeluaran` | `no_pengeluaran` | `kode_cabang`, `username`, `tanggal`, `kategori` UPAH atau LAINNYA, `keterangan`, `nominal` > 0 |
+
+- `harga_beli` adalah harga setor ke pusat. Uang disimpan sebagai BIGINT.
+- `pembelian`, `penjualan`, dan `retur` punya UNIQUE (`kode_cabang`, `tanggal`). `pengeluaran` berindeks pada pasangan yang sama.
+- Nomor transaksi: `PB-ARP-261204`, `PJ-ARP-261204`, `RT-ARP-261204`, dan `KL-ARP-261204-1`. Urutkan pengeluaran menurut angka terakhirnya, bukan sebagai teks, karena `-10` akan mendahului `-2`.
+- Semua FK memakai ON UPDATE CASCADE. FK dari detail ke induknya ON DELETE CASCADE. FK ke master ON DELETE RESTRICT.
+- `diubah_pada` berpresisi milidetik supaya nilainya tidak berubah saat melewati JavaScript.
+- Kolom `tanggal` dibaca sebagai teks `YYYY-MM-DD`. Hasil `SUM` dari PostgreSQL datang sebagai teks, jadi ubah ke angka di repositori.
+- Jumlahkan pengeluaran per hari sebelum digabung dengan rincian menu supaya biaya tidak berlipat.
+
+### API
+
+Semua respons JSON memakai nama kolom acuan. Cabang aktif dikirim lewat header `X-Cabang`. Bila kosong, dipakai cabang pertama.
+
+| Metode dan rute | Fungsi |
 |---|---|
-| menu | id PK, code unik, name, category, sell, remit, active, version |
-| daily | id PK, business_date DATE unik, wage, cash dan qris nullable, version, created_by FK, updated_by FK, updated_at |
-| item | daily_id dan menu_id FK sekaligus PK gabungan, brought, remaining, snapshot nama dan dua harga, CHECK 0 ≤ remaining ≤ brought |
-| expense | id PK, daily_id FK berindeks, label, amount positif |
-| revision | id PK, daily_id FK, actor_id FK, version, waktu, perubahan, request_key unik per aktor, payload_hash, hasil simpan. Unik per daily_id dan version |
+| `/api/auth/*` | Better Auth: masuk, keluar, sesi |
+| `GET /api/saya` | Akun yang sedang masuk |
+| `GET /api/beranda` | Data beranda |
+| `GET, PUT, DELETE /api/harian?tanggal=` | Baca, simpan, hapus catatan satu hari |
+| `GET /api/rekap?periode=&dari=&sampai=` | `harian`, `mingguan`, `bulanan`, `tahunan` |
+| `GET /api/rekap/csv` | Parameter sama dengan rekap |
+| `GET /api/analisis?tahun=` dan `GET /api/analisis/bulan?bulan=2026-11` | Analisis tahun dan bulan |
+| `GET /api/analisis/csv?bulan=` | Tabel harian satu bulan |
+| `/api/menu`, `/api/kategori`, `/api/cabang`, `/api/admin` | GET, POST, PUT `/:kunci`, DELETE `/:kunci` |
+| `GET /api/menu/kode-berikutnya` | Kode menu otomatis |
 
-Semua FK bisnis wajib terisi. Lindungi data historis dari penghapusan menu. Tambahkan CHECK nonnegatif untuk upah, harga dan pembayaran terisi. Laba boleh negatif. Gunakan transaksi yang mendukung beberapa kueri berturut-turut pada satu koneksi. Verifikasi rollback pada basis data uji.
-
-### REST API
-
-| Metode dan rute | Kontrak |
-|---|---|
-| /api/auth/* | Handler Better Auth untuk masuk, keluar dan pemeriksaan sesi |
-| GET /api/menus | Daftar menu dengan filter aktif dan pencarian |
-| POST /api/menus dan PATCH /api/menus/:id | Buat, ubah harga atau nonaktifkan. Tolak kode duplikat |
-| GET /api/days/:date | Kembalikan catatan, versi dan ringkasan, atau data null bila kosong |
-| PUT /api/days/:date | Kirim semua baris dengan Idempotency-Key dan expectedVersion. Kembalikan versi serta total resmi |
-| GET /api/reports?period=week&date=2026-12-21 | period menerima day, week, month, year. Kembalikan batas, total, rincian per hari dan jumlah hari yang belum diperiksa |
-
-Contoh isi PUT untuk data simulasi dengan ID menu dari seed.
+Isi `PUT /api/harian`:
 
 ```json
 {
-  "expectedVersion": 0,
+  "tanggal": "2026-12-29",
+  "diubahPada": null,
   "items": [
-    {"menuId":"sate","brought":40,"remaining":10,"menuVersion":1},
-    {"menuId":"nasi","brought":25,"remaining":5,"menuVersion":1}
+    { "kodeMenu": "MN-002", "bawa": 40, "sisa": 10 },
+    { "kodeMenu": "MN-001", "bawa": 25, "sisa": 5 }
   ],
-  "wage":25000,
-  "expenses":[{"label":"Arang","amount":7000}],
-  "cash":120000,
-  "qris":68000
+  "upahHarian": 25000,
+  "pengeluaranLain": [{ "keterangan": "Arang", "nominal": 7000 }],
+  "uangTunai": 120000,
+  "uangQris": 68000
 }
 ```
 
-Akun aktif wajib untuk semua data. Batasi mutasi berdasarkan peran, periksa origin, lindungi cookie sesi dan hindari cache respons privat. Gunakan 401 untuk sesi tidak valid, 403 untuk hak kurang, 409 untuk konflik versi atau kode, 422 untuk isian salah dan 500 untuk kegagalan internal. Kembalikan code, message, fieldErrors dan requestId tanpa detail basis data.
+Kesalahan berbentuk `{ "pesan": "...", "kesalahan": { "namaKolom": "..." } }`. Kode 400 untuk isian salah, 401 tanpa sesi, 404 tidak ditemukan, 409 untuk bentrok atau aturan hapus, dan 500 tanpa rincian internal.
 
-### Alur A • simpan dan koreksi
+### Masuk dan akun
 
-```mermaid
-sequenceDiagram
-  actor P as Pengelola
-  participant F as Formulir
-  participant A as API
-  participant D as PostgreSQL
-  P->>F: Isi bawa dan sisa
-  F->>A: PUT dengan kunci dan versi
-  activate A
-  A->>A: Periksa sesi, peran dan isian
-  alt Sisa melebihi bawa
-    A-->>F: 422 dan lokasi kesalahan
-    F-->>P: Pertahankan isian untuk koreksi
-  else Isian sah
-    A->>D: Mulai transaksi dan periksa kunci serta versi
-    alt Versi tertinggal
-      D-->>A: Batalkan perubahan
-      A-->>F: 409, tawarkan muat ulang
-    else Perubahan baru
-      A->>D: Simpan catatan, detail, biaya dan revisi
-      D-->>A: Commit atau rollback
-      A-->>F: Hasil resmi atau pesan gagal
-    end
-  end
-  deactivate A
-```
+- Better Auth dengan plugin username. Plugin ini tetap meminta email, jadi server mengisi alamat internal yang tidak ditampilkan, misalnya `admin@angkringan.invalid`.
+- Sesi berlaku 90 hari dan diperpanjang otomatis setiap dipakai. Pengguna yang rutin membuka aplikasi tidak perlu masuk lagi. Yang disimpan di perangkat adalah cookie sesi HttpOnly dan Secure, bukan kata sandi.
+- Pendaftaran publik mati. Permintaan ke rute pendaftaran bawaan harus ditolak, dan tesnya wajib ada. Akun hanya dibuat lewat halaman Admin oleh pengguna yang sudah masuk, atau lewat skrip akun pertama.
+- Data `admin` dan akun Better Auth dibuat, diubah, dan dihapus bersama. Bila salah satu gagal, tidak boleh ada sisa.
+- Mengganti kata sandi atau menghapus akun mengakhiri semua sesi akun itu. Jangan menyalakan cache sesi di cookie supaya pencabutan langsung berlaku.
+- Batasi percobaan masuk, dengan penghitung di database karena memori fungsi tidak menetap.
+- Pesan gagal masuk selalu "Username atau password salah."
 
-Dalam transaksi, cek kunci ulang sebelum memeriksa versi. Kunci dan payload identik mengembalikan hasil tersimpan. Kunci lama dengan payload berbeda menghasilkan 409. Tangani balapan insert dengan constraint unik dan baca ulang setelah rollback. Versi nol hanya untuk pembuatan. Kunci baris sebelum koreksi, cocokkan versi dan naikkan satu kali. Pertahankan harga detail lama. Untuk menu baru ambil harga basis data dan tolak versi menu usang. Hitung ulang seluruh nilai di server. Bila ada kegagalan, batalkan seluruh transaksi. Setelah jaringan putus coba ulang dengan kunci sama. Gunakan kunci baru saat isi diubah.
+### Berkas CSV
 
-### Alur B • rekap
+- Baris pertama `sep=;`, pemisah titik koma, akhir baris CRLF, dan UTF-8 dengan BOM.
+- Isi label memakai tanda hubung biasa, misalnya `23-29 Nov 2026`, karena Excel dapat salah membaca tanda pisah panjang.
+- Angka tanpa titik ribuan dan tanpa "Rp". Baris terakhir TOTAL.
+- Kolom rekap: Periode, Mulai, Akhir, Hari dicatat, Bawa, Laku, Sisa, Omzet, Setor ke pusat, Untung barang, Uang QRIS, Uang tunai, Uang masuk, Selisih kas, Upah, Pengeluaran lain, Untung bersih.
+- Kolom analisis bulan: Tanggal, Hari, Status, jumlah laku tiap menu, Total laku, Omzet, Upah, Pengeluaran lain, Keterangan, Untung bersih.
+- Nama berkas: `rekap-mingguan-arp-2026-11-01_sd_2026-11-30.csv` dan `analisis-arp-2026-11.csv`.
+- Teks yang diawali `=`, `+`, `-`, atau `@` diberi tanda kutip tunggal di depan supaya tidak dijalankan sebagai rumus. Angka negatif tetap angka.
 
-```mermaid
-sequenceDiagram
-  actor P as Pemilik
-  participant U as Rekap
-  participant A as API
-  participant D as PostgreSQL
-  P->>U: Pilih periode
-  U->>A: GET reports
-  activate A
-  alt Sesi habis
-    A-->>U: 401
-    U-->>P: Bersihkan angka dan minta masuk
-  else Sesi aktif
-    A->>D: Ambil subtotal menu dan biaya per hari
-    D-->>A: Hasil dalam rentang WIB
-    A-->>U: Total dan rincian
-    U-->>P: Grafik dan tabel atau periode kosong
-  end
-  deactivate A
-```
+### Data demo
 
-## 5. Milestone dari nol sampai rilis
+Isi dari `referensi/database/data-demo-mysql.sql`: 134 hari jualan, 1 Juli sampai 30 November 2026. Salin datanya ke berkas seed di repo supaya aplikasi tidak bergantung pada folder referensi. Data ini adalah data demo, kecuali 26 Oktober yang berasal dari catatan Excel. Tulis "data demo" di mana pun angkanya dipakai.
 
-Ikuti urutan integrasi Bottom-Up. Kerjakan satu milestone per iterasi. Sebelum mulai, baca PRD, status Git dan catatan keputusan terakhir. Setiap perubahan kode wajib mengikuti AGENTS.md, memperbarui docs/progress.md dan membuat handoff di docs/handoffs/ pada PR yang sama, termasuk saat terblokir. Jangan menandai tes yang belum berjalan sebagai lulus. Tanggal mengikuti rencana WBS dan perlu disesuaikan dengan realisasi.
+| Bulan 2026 | Hari jualan | Libur | Untung bersih |
+|---|---:|---:|---:|
+| Juli | 28 | 3 | 2.245.500 |
+| Agustus | 27 | 4 | 2.532.500 |
+| September | 25 | 5 | 2.299.000 |
+| Oktober | 28 | 3 | 2.941.500 |
+| November | 26 | 4 | 2.864.000 |
+| **Jumlah** | **134** | **19** | **12.882.500** |
 
-### Milestone 1 — Validasi dan ruang lingkup · 25–28 Des · WBS 1–2
+Akun demo bernama `admin` dan `pengelola`. Kata sandinya diambil dari variabel saat skrip dijalankan dan tidak ditulis di repo.
 
-- Mulai dari repo GitHub dan struktur pelacakan pada bagian 0. Buat indeks bukti serta Issue validasi kebutuhan.
-- Lengkapi profil usaha, izin dan bukti lapangan. Uji pemahaman dengan pertanyaan “Bawa 40, kembali 10 dan rusak 2, berapa yang disetor?” Catat jawaban asli.
-- Hubungkan masalah dengan KF, penanggung jawab dan indikator. Tinjau tim dan anggaran. Dokumentasikan kebijakan koreksi.
-- **Selesai bila** keputusan, asumsi terbuka dan data simulasi bisa dibedakan. Pengembangan simulasi boleh berjalan selama validasi tertunda.
+## 9. Milestone
 
-### Milestone 2 — Fondasi proyek dan desain · 29–30 Des · WBS 3
+Kerjakan berurutan. Satu milestone menghasilkan satu PR. Tanggal adalah target dan boleh lebih cepat. Bila terlambat, dahulukan Milestone 1 sampai 7 karena mencakup alur utama yang dinilai.
 
-- Konfigurasi devcontainer, bootstrap, template GitHub, CI dan docs-check sesuai bagian 0. Siapkan Node.js LTS yang kompatibel dengan Vercel, pnpm dan lockfile. Inisialisasi React TypeScript via Vite. Konfigurasi Tailwind, shadcn/ui, lint dan pemeriksaan tipe.
-- Siapkan .env.example tanpa nilai rahasia. Pisahkan basis data dev, uji dan produksi. Buat rancangan layar, migrasi awal, dua sequence diagram dan keputusan kontrak API.
-- **Selesai bila** workspace cloud baru dari GitHub dapat menginstal dependensi, membuka kerangka antarmuka dan membangun dist. Simpan tangkapan layar ponsel.
+### Milestone 1: Fondasi dan kerangka (28–29 Desember)
 
-### Milestone 3 — Rumus dan validasi · 30–31 Des · WBS 4.2
+- Siapkan proyek dengan stack di AGENTS.md, struktur folder bagian 8, `.gitignore` (termasuk `/referensi/` dan `.env*` kecuali `.env.example`), dan versi Node serta pnpm yang dipatok.
+- Buat `tema.css`, komponen dasar (tombol, kartu, isian, modal, toast, konfirmasi, keadaan memuat, kosong, dan gagal), serta gambar menu sebagai komponen.
+- Buat kerangka navigasi dan semua rute dengan halaman kosong berjudul benar. Tambahkan rute `GET /api/sehat`.
+- Buat CI GitHub Actions: instal, lint, typecheck, tes, build, dan PostgreSQL sebagai layanan tes.
+- Mulai `docs/progress.md` dan `docs/ai-log.md`. Tulis cara menjalankan di README.
 
-- Implementasikan fungsi murni untuk nilai per menu, total harian, kas dan rentang tanggal. Satukan skema Zod dengan kontrak API. Jalankan driver TypeScript dan Vitest tanpa jaringan.
-- **Selesai bila** contoh dua menu dan sepuluh pembanding manual cocok, rugi tampil benar, serta sisa berlebih dan duplikasi ditolak.
+**Selesai bila** clone baru bisa menjalankan `pnpm install && pnpm dev`, CI lulus, dan kerangka pada 390 serta 1280 piksel cocok dengan acuan.
 
-### Milestone 4 — Database, transaksi dan akun · 31 Des–1 Jan · WBS 4.1
+### Milestone 2: Rumus dan tanggal (29 Desember)
 
-- Terapkan migrasi Drizzle di Neon uji. Seed dua menu, tiga menu tambahan simulasi serta akun uji terpisah. Buat layanan simpan dan baca. Uji rollback sebelum menghubungkan sesi.
-- Hubungkan Better Auth, middleware peran dan endpoint menu serta catatan. Uji konflik versi, kirim ulang dan akses langsung tanpa sesi.
-- **Selesai bila** U-01, U-02, U-07, U-08 dan U-14 lulus pada lapisan yang tersedia. Ulangi melalui UI setelah integrasi.
+- Tulis `shared/domain`: hitungan per menu, ringkasan hari, penjumlahan periode, selisih kas, status hari, label periode, dan pembulatan.
+- Tulis skema Zod untuk semua isian.
+- Tulis driver kecil `pnpm driver:rumus` yang mencetak contoh bagian 6. Ini dipakai sebagai bukti integrasi bottom-up di laporan.
 
-### Milestone 5 — Pencatatan ponsel · 1–2 Jan · WBS 4.2
+**Selesai bila** contoh 28.000 dan 26.000, sepuluh nilai U-11, U-16, hari rugi, pergantian tahun, dan pembulatan negatif lulus sebagai tes unit.
 
-- Buat layar masuk, beranda, menu dan catatan. Tampilkan pratinjau hitungan di browser dan hasil resmi. Pertahankan beda nol dan kosong saat data dibaca kembali. Sediakan aksi ulang dan koreksi konflik.
-- **Selesai bila** U-03 sampai U-08 dapat diperagakan dari ponsel tanpa mengubah data melalui konsol.
+### Milestone 3: Database dan layanan (29–30 Desember)
 
-### Milestone 6 — Rekap dan integrasi · 2–3 Jan · WBS 5.1
+- Tulis skema Drizzle, migrasi, skrip data demo, dan repositori.
+- Tulis layanan simpan, baca, hapus, rekap, beranda, dan analisis. Belum perlu rute HTTP.
+- Tulis tes pembanding yang mencocokkan hasil layanan dengan `referensi/pembanding/*.json`. Salin berkas pembandingnya ke `tests/pembanding/` supaya CI bisa memakainya.
 
-- Hubungkan rekap dengan rincian dan grafik. Batalkan respons usang saat pengguna mengganti periode dengan cepat. Siapkan preview Vercel dengan data simulasi.
-- **Selesai bila** U-09 dan U-10 cocok, total tidak berlipat saat jumlah biaya bertambah dan halaman privat tidak terbuka setelah keluar.
+**Selesai bila** semua pembanding cocok, kegagalan paksa di tengah penyimpanan tidak meninggalkan data, simpan bersamaan menghasilkan satu catatan, dan kasus harga saat laku 0 lulus.
 
-### Milestone 7 — Pengujian dan validasi UMKM · 3–6 Jan · WBS 5.2 dan 6.1
+### Milestone 4: Akun, cabang, dan versi online pertama (30–31 Desember)
 
-- Jalankan seluruh matriks di bawah pada versi teridentifikasi. Amati pengelola pada 5 Januari bila tersedia. Catat waktu, hambatan dan bantuan tanpa mengarahkan interaksi pertama.
-- **Selesai bila** hasil, bukti, interpretasi dan uji ulang tersedia. Tunda penggunaan riil jika terdapat salah hitung, kehilangan data, akses tanpa izin atau aturan usaha belum pasti.
+- Pasang Better Auth, halaman masuk, keluar, dan pelindung semua rute API.
+- Buat halaman Admin, halaman Cabang, dan pemilih cabang.
+- Siapkan `vercel.json`, skrip akun pertama, dan workflow manual `data-demo.yml` untuk mengisi database demo.
+- Migrasi dijalankan pada build produksi Vercel sebelum `pnpm build`.
+- Tulis langkah pemilik repo di `docs/panduan-deploy.md`: membuat proyek Neon dan Vercel, mengisi variabel bagian 11, lalu menjalankan workflow data demo.
 
-### Milestone 8 — Deployment dan serah terima · 6–7 Jan · WBS 6.2
+**Selesai bila** U-01, U-14, U-19 bagian cabang, dan U-20 lulus, pendaftaran publik ditolak, sesi bertahan setelah peramban ditutup, dan alamat produksi bisa dipakai masuk. Bila akun Vercel atau Neon belum siap, tandai bagian online sebagai tertunda dan lanjutkan.
 
-1. Verifikasi skrip pnpm dev:cloud untuk UI beserta API di workspace cloud, typecheck, lint, test, test:integration, test:e2e, build dan db:migrate. Dokumentasikan di README. CI GitHub menjalankan instalasi frozen-lockfile, pemeriksaan tipe, lint, tes dan build. Gunakan DB khusus uji.
-2. Verifikasi integrasi Git Vercel dari Milestone 6 dengan branch produksi release sesuai bagian 0. Pilih Vite, perintah pnpm build dan keluaran dist. Pertahankan /api/* sebagai fungsi Node.js. Pastikan refresh rute aplikasi membuka SPA tanpa mengubah respons API menjadi HTML.
-3. Isi DATABASE_URL, BETTER_AUTH_SECRET dan BETTER_AUTH_URL per lingkungan di server. Tetapkan origin sesuai URL. Jangan gunakan awalan VITE_ untuk rahasia. Gunakan domain preview stabil untuk autentikasi uji.
-4. Periksa target database sebelum migrasi. Cadangkan data dan uji pemulihan di lingkungan terpisah. Terapkan migrasi kompatibel satu kali melalui langkah rilis terkontrol. Jangan menjalankan seed uji pada data usaha.
-5. Setelah preview dan migrasi lolos, majukan branch release ke SHA yang sama dan verifikasi deployment Vercel. Uji dari perangkat lain dengan akun demo dan data simulasi terisolasi. Coba login, simpan, koreksi, rekap, refresh, logout dan penolakan akses. Simpan URL, SHA, waktu WIB dan bukti.
-6. Jika ada regresi, hentikan penulisan yang terdampak, pulihkan deployment stabil yang kompatibel, periksa data dan perbaiki skema lewat migrasi teruji. Pemulihan aplikasi tidak otomatis memulihkan database.
-7. **Selesai bila** pengguna kedua dapat mengikuti README dan mendemokan seluruh alur dari URL rilis. Serahkan panduan dan kredensial lewat jalur privat. Tandai versi rilis dan dokumentasikan keterbatasan.
+### Milestone 5: Data menu (31 Desember)
 
-## 6. Matriks pengujian dan SQA
+- Buat halaman Menu dan Kategori beserta rutenya, termasuk pilihan gambar dan pratinjau untung.
+- Terapkan semua larangan hapus dan pesan kesalahannya.
 
-**Status awal seluruh kasus adalah belum diuji.** Reset fixture sebelum tiap kasus kecuali rantai U-07 → U-08. Pakai tanggal relatif WIB untuk pengujian masa depan. Simpan hasil dalam docs/tests dengan kolom ID, SHA, waktu, perangkat, input, harapan, aktual, status, tautan bukti, defect dan penguji.
+**Selesai bila** U-02 lulus, dan tambah, ubah, serta hapus bisa dilakukan dari ponsel.
 
-| ID | Langkah | Harapan |
+### Milestone 6: Catat Harian (1–2 Januari)
+
+- Buat halaman Catat Harian lengkap dengan pratinjau hitungan, daftar pengeluaran, cek uang, koreksi, hapus, konflik, dan kirim ulang.
+
+**Selesai bila** U-03 sampai U-08, U-15, U-16, dan U-19 lulus lewat layar pada lebar ponsel.
+
+### Milestone 7: Beranda, rekap, dan CSV (2–3 Januari)
+
+- Buat Beranda dengan grafik, Rekap empat periode, dan unduhan CSV.
+- Abaikan respons lama bila pengguna mengganti periode dengan cepat.
+
+**Selesai bila** U-09, U-10, U-17, dan U-18 lulus, serta jumlah di CSV sama dengan layar.
+
+### Milestone 8: Analisis dan Tutorial (3 Januari)
+
+- Buat halaman Analisis tahun dan bulan, unduhan CSV bulanan, dan halaman Tutorial dengan teks yang sudah disesuaikan.
+
+**Selesai bila** U-21 lulus dan angka data demo sama dengan tabel bagian 8.
+
+### Milestone 9: Uji menyeluruh (4 Januari)
+
+- Jalankan U-01 sampai U-21 kecuali U-12 pada versi online atau lokal yang sama commit-nya. Catat di `docs/tests/hasil-uji.md`.
+- Ukur U-13 dengan data 365 hari pada database uji. Isi M1, M3, M4, M5, dan M6.
+- Bandingkan setiap halaman dengan acuan pada 390 dan 1280 piksel. Perbaiki yang berbeda di luar bagian 3.
+- Periksa keamanan: rute tanpa sesi, pendaftaran, rahasia di bundel browser, dan pesan kesalahan.
+
+**Selesai bila** tidak ada kesalahan laba, kehilangan data, atau akses tanpa izin yang masih terbuka.
+
+### Milestone 10: Uji pengelola, rilis, dan bahan laporan (5–7 Januari)
+
+- Siapkan lembar U-12 dan M2. Pengujiannya dilakukan manusia bersama pengelola. Bila belum bisa, tulis "belum diuji".
+- Perbaiki temuan, lalu ulangi uji yang terkait.
+- Tulis `docs/panduan-pengguna.md` dan ambil tangkapan layar setiap fungsi dengan data demo ke `docs/bukti/`.
+- Cocokkan ERD, arsitektur, dan dua sequence diagram di laporan dengan kode akhir. Tulis perbedaannya di `docs/untuk-laporan.md`.
+- Buat tag `v1.0.0` pada commit yang sudah online dan lulus uji cepat.
+
+**Selesai bila** orang lain bisa membuka alamat aplikasi, masuk, mencatat, mengoreksi, melihat rekap, mengunduh CSV, dan keluar dengan mengikuti panduan.
+
+## 10. Kasus uji
+
+Pakai database uji yang terpisah dari data demo. Kembalikan data awal sebelum tiap kasus, kecuali U-08 yang melanjutkan U-07.
+
+| Kode | Langkah | Hasil yang diharapkan |
 |---|---|---|
-| U-01 | Masuk, keluar, buka ulang rekap | Masuk kembali diperlukan, data tidak tampak |
-| U-02 | Buat SAT lalu masukkan kode “ sat ” | Satu menu, duplikat ditolak |
-| U-03 | Bawa 40 sisa 41, lalu tanggal besok dengan isian sah | Kedua percobaan ditolak tanpa perubahan |
-| U-04 | Simpan contoh bagian 3 | Omzet 190.000, setor 130.000, laba 28.000 |
-| U-05 | Ganti arang dengan arang 5.000 dan parkir 2.000 | Biaya 32.000, laba 28.000 |
-| U-06 | Tunai 190.000, QRIS kosong, simpan dan buka ulang. Ulangi dengan nol | Belum diperiksa kemudian sesuai, null dan 0 tetap berbeda |
-| U-07 | Koreksi sisa sate ke 12 dan muat ulang | Satu catatan, 28 sate laku, laba 26.000 |
-| U-08 | Setelah U-07 ubah harga sate ke 3.500 | Riwayat tetap 3.000 dan laba 26.000 |
-| U-09 | Laba Senin 26.000, Selasa 14.000, Senin berikut 8.000 | Minggu pertama 40.000, berikut 8.000 |
-| U-10 | Laba 31 Des 2025 sebesar 10.000 dan 1 Jan 2026 sebesar 15.000 | Hari, bulan dan tahun memisahkan nilainya |
-| U-11 | Sate 40, jual 3.000, setor 2.000, upah 10.000. Sisa 0,5,10,15,20,25,30,35,39,40 | Laba ribuan berturut-turut 30,25,20,15,10,5,0,−5,−9,−10. Cocokkan juga omzet dan setoran |
-| U-12 | Pengelola mengisi lima menu, upah dan satu biaya di HP | Tersimpan ≤300 detik tanpa bantuan |
-| U-13 | Rekap 365 hari, ulang sepuluh kali dari klik hingga angka terakhir | Minimal sembilan selesai ≤3 detik |
-| U-14 | Tanpa sesi coba baca dan tulis dari UI serta API | Empat penolakan, data utuh |
-| U-15 | Putus jaringan setelah kirim, sambungkan dan ulangi pada lima tanggal | Tiap tanggal punya satu catatan lengkap |
-| U-16 | Paksa error setelah detail tersimpan sebelum biaya di DB uji | Seluruh perubahan batal, versi awal utuh |
-| U-17 | Kirim dua baris dengan menu sama | 422, transaksi tidak tersimpan |
-| U-18 | Dua tab mengoreksi versi sama dengan kunci berbeda | Satu sukses, satu konflik tanpa menimpa |
-| U-19 | Akun baca mencoba mengubah menu dan catatan | 403 dan data tetap |
-| U-20 | Gunakan kunci sama dengan payload berbeda | 409 tanpa perubahan kedua |
+| U-01 | Masuk, keluar, buka ulang rekap | Diminta masuk. Data tidak tampil |
+| U-02 | Buat menu sate, lalu pakai kode yang sama | Hanya ada satu menu dengan kode itu |
+| U-03 | Bawa 40 sisa 41. Lalu tanggal besok dengan isian sah | Keduanya ditolak dan kolomnya ditandai |
+| U-04 | Simpan contoh bagian 6 | Omzet 190.000, setoran 130.000, laba 28.000 |
+| U-05 | Ganti arang 7.000 menjadi arang 5.000 dan parkir 2.000 | Dua rincian, biaya 32.000, laba 28.000 |
+| U-06 | Tunai 190.000 dan QRIS kosong, simpan, buka ulang. Lalu isi QRIS 0 | Dari belum diperiksa menjadi pas |
+| U-07 | Koreksi sisa sate menjadi 12 | Satu catatan, 28 sate laku, laba 26.000 |
+| U-08 | Setelah U-07, ubah harga jual sate menjadi 3.500 | Catatan lama tetap 3.000 dan laba 26.000 |
+| U-09 | Laba Senin 26.000, Selasa 14.000, Senin berikutnya 8.000 dalam bulan yang sama | Minggu pertama 40.000, minggu kedua 8.000 |
+| U-10 | Laba 31 Desember 2025 10.000 dan 1 Januari 2026 15.000 | Hari, bulan, dan tahun terpisah |
+| U-11 | Sate 40, jual 3.000, setor 2.000, upah 10.000. Sisa 0, 5, 10, 15, 20, 25, 30, 35, 39, 40 | Laba dalam ribuan: 30, 25, 20, 15, 10, 5, 0, −5, −9, −10 |
+| U-12 | Pengelola mengisi lima menu, upah, dan satu biaya di ponsel | Tersimpan dalam 300 detik tanpa bantuan |
+| U-13 | Buka rekap 365 hari sepuluh kali | Minimal sembilan kali selesai dalam 3 detik |
+| U-14 | Tanpa sesi, baca dan simpan lewat halaman dan API | Empat percobaan ditolak dan data utuh |
+| U-15 | Putuskan jaringan setelah mengirim, lalu kirim ulang. Lima tanggal | Satu catatan lengkap per tanggal |
+| U-16 | Masukkan catatan 26 Oktober 2026 | Omzet 350.000, setoran 241.000, laba 9.000, uang lebih 105.000 |
+| U-17 | Unduh CSV empat periode dari data U-09, buka di Excel | Empat berkas terbuka. Minggu pertama 40.000 |
+| U-18 | Simpan contoh bagian 6 untuk hari ini, buka beranda | Hari, minggu, bulan, dan tahun ini masing-masing 28.000 |
+| U-19 | Tambah cabang kedua, simpan contoh di sana | Laba 28.000 hanya di cabang kedua |
+| U-20 | Tambah akun, masuk dengan akun itu, coba hapus akun sendiri | Bisa masuk. Penghapusan ditolak |
+| U-21 | Simpan contoh pada 1 dan 3 Januari 2027, buka analisis Januari | Laba 56.000, 2 Januari Libur, sate 60 porsi |
 
-### Dasbor evaluasi yang perlu diisi per versi
+U-21 memakai tanggal yang mungkin belum terjadi. Jalankan dengan jam tes yang diatur ke 4 Januari 2027 bila perlu.
 
-| Metrik | Rumus, sumber dan frekuensi | Target | Aktual | Jika gagal |
-|---|---|---|---|---|
-| M1 Akurasi | U-11 benar seluruh komponen / 10 × 100%, lembar manual setiap rumus berubah | 100% | — | Telusuri subtotal menu |
-| M2 Kemandirian | Detik simpan dikurangi detik formulir siap, catatan bantuan tiap observasi U-12 | ≤300 tanpa bantuan | — | Perbaiki langkah lambat dan uji ulang |
-| M3 Kecepatan | U-13 selesai ≤3 detik / 10 × 100%, catatan peramban per versi | ≥90% | — | Pisahkan durasi kueri dan render |
-| M4 Akses | Penolakan U-14 / 4 × 100%, log tiap perubahan sesi | 100% | — | Blokir rilis dan periksa izin |
-| M5 Keutuhan | Tanggal utuh U-15 / 5 × 100%, baca ulang setelah perubahan simpan | 100% | — | Periksa transaksi dan kunci ulang |
+| Metrik | Rumus | Target |
+|---|---|---|
+| M1 Akurasi | Hasil tepat U-11 ÷ 10 | 100% |
+| M2 Durasi pencatatan | Detik dari halaman siap sampai tersimpan pada U-12 | ≤ 300 |
+| M3 Waktu tampil rekap | Percobaan U-13 ≤ 3 detik ÷ 10 | ≥ 90% |
+| M4 Penolakan akses | Penolakan U-14 ÷ percobaan | 100% |
+| M5 Keutuhan catatan | Tanggal utuh U-15 ÷ 5 | 100% |
+| M6 Kelulusan uji | Kasus lulus ÷ kasus dijalankan | 100% |
 
-Untuk setiap aspek, pemeriksa kedua menandai sesuai atau perlu perbaikan. Catat ID temuan, dampak, langkah reproduksi, PIC, bukti awal, perubahan, hasil uji ulang dan status penutupan. Simpan screenshot tanpa cookie, kata sandi atau identitas pihak yang belum memberi izin.
+## 11. Lingkungan dan rahasia
 
-## 7. Pengelolaan tim dan penyerahan
+| Nama | Tempat | Isi |
+|---|---|---|
+| `DATABASE_URL` | Vercel Production | Alamat Neon ber-pool |
+| `DATABASE_URL_MIGRASI` | Vercel Production, GitHub Actions Secrets | Alamat Neon langsung |
+| `BETTER_AUTH_SECRET` | Vercel Production, GitHub Actions Secrets | Teks acak minimal 32 karakter. Nilainya sama di keduanya |
+| `BETTER_AUTH_URL` | Vercel Production | Alamat produksi |
+| `SANDI_AKUN_DEMO` | GitHub Actions Secrets | Kata sandi akun demo |
+| `IZINKAN_DATA_DEMO` | GitHub Actions Variables | `ya` hanya untuk database demo |
 
-Rencana awal mencatat Rizki 44 jam orang dan Fazle 46 jam orang. **Tim wajib 4–5 mahasiswa.** Tambahkan anggota yang benar-benar bergabung, susun ulang pembagian jam dan RACI pada tabel 1.2. Pemilik berperan sebagai narasumber. Rizki memimpin validasi dan arsitektur, Fazle memimpin antarmuka dan rekap. Keduanya saling meninjau pekerjaan. Laporkan progres dan kendala tiap malam, tinjau bukti kontribusi setiap milestone. Putuskan rumus bersama pemilik dan selesaikan perbedaan teknis melalui hasil uji yang terdokumentasi.
+- Lingkungan Claude Code cloud tidak perlu rahasia produksi. Pengembangan memakai database lokal dan rahasia acak di `.env.local`.
+- Skrip data demo menolak berjalan bila `IZINKAN_DATA_DEMO` bukan `ya` atau database sudah berisi catatan. Mengosongkan ulang memerlukan pilihan reset yang ditulis jelas pada workflow.
+- Vercel Hobby hanya menerima commit yang dibuat pemilik akun Vercel bila repo private. Deployment pratinjau dari commit agent bisa terblokir. Itu bukan kesalahan kode. Yang perlu berhasil adalah deployment produksi setelah PR digabung oleh pemilik repo. Bila masih terblokir, periksa penulis commit dan sambungan GitHub di akun Vercel.
+- Vercel Hobby untuk pemakaian pribadi dan nonkomersial. Cukup untuk tugas kuliah, tetapi tidak untuk operasional usaha.
 
-Estimasi awal 90 jam orang × Rp15.000 ditambah Rp150.000 transportasi dan internet = Rp1.500.000. Skenario optimistis 72 jam Rp1.230.000 dan pesimistis 114 jam Rp1.860.000. Gunakan rincian 12 pekerjaan di tabel 3.1 dan 3.3. Bedakan alokasi harga paket dari biaya aktual dan hitung operasional hosting secara terpisah.
+## 12. Setelah UAS
 
-Perkiraan awal kemungkinan dan dampak perlu ditinjau tim setiap milestone.
+Sebelum dipakai usaha sungguhan: buat database baru tanpa data demo, ganti semua akun demo, pilih hosting yang mengizinkan pemakaian komersial, siapkan cadangan rutin yang sudah dicoba dipulihkan, dan sepakati aturan barang rusak, konsumsi sendiri, serta lapak yang tutup lewat tengah malam. Bagian ini tidak dikerjakan pada Milestone 1 sampai 10.
 
-| Risiko | Kemungkinan | Dampak | Pemicu | Respons dan PIC awal |
-|---|---|---|---|---|
-| Setoran keliru | Sedang | Tinggi, nilai setoran salah | Ada barang rusak atau konsumsi sendiri | Rizki validasi aturan dan revisi pembanding |
-| Pencatatan ganda | Sedang | Tinggi, laba terdistorsi | Koneksi hilang saat menyimpan | Rizki periksa U-15 dan kunci unik |
-| Pengelola kesulitan | Sedang | Tinggi, aplikasi ditinggalkan | Perlu bantuan atau melebihi lima menit | Fazle sederhanakan input dan ulang U-12 |
-| Bukti belum lengkap | Sedang | Tinggi, manfaat sulit dibuktikan | Jadwal pemilik bergeser | Fazle atur sesi pengganti dengan izin, tandai data belum ada |
-| Waktu menipis | Tinggi | Tinggi, demo tertunda | Alur utama belum lulus 4 Januari | Tim tunda fitur tambahan dan prioritaskan koreksi data |
+## 13. Bahan pengumpulan UAS
 
-### Paket yang harus tersedia sebelum pengumpulan
+| Bagian laporan | Bukti dari repo |
+|---|---|
+| Bab III, perancangan | Skema Drizzle, tangkapan layar, `docs/untuk-laporan.md` |
+| Bab IV, integrasi dan pengujian | Driver rumus, tes pembanding, `docs/tests/hasil-uji.md` |
+| Bab V, kualitas dan metrik | Nilai M1 sampai M6 dan hasil CI |
+| Bab VI, pengelolaan proyek | Riwayat PR, `docs/progress.md` |
+| Bab VII, hasil | Alamat aplikasi, tangkapan layar, panduan pengguna |
+| Dokumentasi AI | `docs/ai-log.md` |
 
-- [ ] Laporan PDF sesuai urutan delapan bab dosen. Gabungkan perencanaan Bab I–IX ke pendahuluan, analisis kebutuhan, perancangan, integrasi dan pengujian, SQA dan metrik, estimasi dan tim, hasil dan evaluasi, kesimpulan dan saran. Sertakan pustaka serta lampiran.
-- [ ] PPTX atau PDF presentasi, pembagian bicara seluruh anggota dan peer review sesuai arahan dosen.
-- [ ] URL MVP, cara akses, panduan ponsel, source code, link repo dan tag rilis. Jangan sertakan rahasia.
-- [ ] Diagram arsitektur, ERD, dua sequence diagram, layar aktual dan urutan integrasi. Ekspor diagram Mermaid menjadi gambar monokrom dan cocokkan dengan kode.
-- [ ] Checklist SQA, log defect, bukti uji dan dasbor M1–M5 dengan interpretasi. Pisahkan target dari manfaat terukur.
-- [ ] WBS, jadwal, biaya, RACI, kontribusi, komunikasi dan mitigasi yang sudah disesuaikan.
-- [ ] Bukti observasi atau wawancara dengan izin. Simpan data sensitif terpisah dari dokumen yang dapat diakses lewat link.
-- [ ] Log AI berisi tanggal, alat, tugas, bagian yang digunakan, pemeriksaan manusia, perubahan dan bukti. Catat bantuan ChatGPT pada 27 Desember 2026 untuk revisi rancangan dan penyusunan PRD. Cantumkan asal artefak terdahulu dan batas penggunaan ulang.
-
-**Urutan demo** — masuk, buka dua menu, simpan contoh Rp28.000, tunjukkan kurang kas Rp2.000, koreksi menjadi Rp26.000, coba sisa 41, buktikan catatan tetap utuh, buka rekap mingguan, keluar dan cek proteksi halaman.
-
-## 8. Peta penilaian dan bukti UAS
-
-Gunakan bagian 5–12 [soal dosen di Drive](https://drive.google.com/file/d/153ORBb42JzuMuAdOeDthuQRXOmC71isf/view) sebagai acuan akademik. Daftar lokasi ini merupakan target isi repo. Tandai bukti sebagai tersedia hanya setelah dibuka dan dicocokkan dengan versi yang dinilai.
-
-| Rubrik | Bobot | Bukti minimum dan tujuan laporan |
-|---|---:|---|
-| Profil dan masalah | 15% | Bab I. docs/requirements/ memuat profil, proses sekarang, dampak, rumusan, tujuan, manfaat dan indeks observasi atau wawancara berizin |
-| Pemilihan teknologi | 15% | Bab II. Profil pengguna, KF, kebutuhan mutu dan perbandingan alternatif terhadap kebutuhan lapak |
-| Perancangan dan sequence | 10% | Bab III, pertemuan 10. docs/design/ berisi arsitektur, ERD, layar, dua sequence dengan penjelasan dan cakupan yang benar-benar selesai |
-| Integrasi dan pengujian | 10% | Bab IV, pertemuan 9. docs/tests/ memuat urutan Bottom-Up, alasan, driver, skenario, hasil, defect, perbaikan, uji ulang dan bukti |
-| SQA dan metrik | 15% | Bab V, pertemuan 11–12. docs/quality/ memuat rencana, checklist review, tindakan, M1–M5, dasbor, interpretasi dan keputusan |
-| Estimasi dan tim | 10% | Bab VI, pertemuan 13–14. docs/management/ berisi WBS tingkat 2, seluruh estimasi, RACI, komunikasi, kontribusi dan risiko |
-| MVP dan demo | 10% | Bab VII. docs/releases/ memuat URL, panduan, demo, kesesuaian kebutuhan, kondisi sebelum dan sesudah jika tersedia, keterbatasan dan manfaat |
-| Laporan dan presentasi | 10% | Bab VIII menjawab tujuan dengan bukti dan saran. Periksa PDF lengkap, slide, lampiran dan partisipasi seluruh anggota |
-| Peer review | 5% | Setiap mahasiswa menilai satu teman kelompok sesuai arahan dosen. Nilai kontribusi, tanggung jawab, komunikasi, kolaborasi dan ketepatan waktu secara pribadi |
-
-### Keputusan, pelacakan dan pengendalian
-
-- Bandingkan spreadsheet, aplikasi desktop dan web cloud dari sisi perangkat, kemudahan pengisian, koneksi, biaya dan pemeliharaan. Spreadsheet fleksibel tetapi rumus rawan terganti. Desktop dapat bekerja tanpa internet tetapi membutuhkan pemasangan. Web mendukung ponsel dan pembaruan terpusat dengan konsekuensi ketergantungan jaringan. Konfirmasi pilihan lewat uji pengguna.
-- Gunakan docs/traceability.md dengan satu baris per kebutuhan berisi kode bukti masalah, KF atau atribut mutu, WBS, Issue, PR, diagram, U, M bila relevan, versi, hasil, bukti serta bab. Contoh rencana hubungan KF-05 → WBS 4.2 → U-04 dan U-11 → M1 → Bab IV–V. Jangan mengarang nomor Issue atau bukti.
-- Pertemuan 9 mendahulukan rumus karena semua rekap bergantung pada kebenarannya. Panggil rumus melalui driver sebelum integrasi penyimpanan, akses, formulir dan rekap. Untuk kegagalan, reproduksi dengan fixture minimal, isolasi lapisan pertama yang berbeda, buat Issue, tambahkan tes regresi, perbaiki dan ulangi pada SHA baru.
-- Pertemuan 10 menghubungkan diagram A dengan KF-03–07 dan diagram B dengan KF-01 serta KF-08. Diagram A menjelaskan penolakan sebelum mutasi dan koreksi konflik. Diagram B menjelaskan izin baca, agregasi dan hasil kosong. Tinjau aktor, lifeline, pesan, aktivasi serta cabang alternatif terhadap implementasi setiap kali kontrak berubah.
-- Pertemuan 11–12 memeriksa kebenaran perhitungan (M1), kemudahan penggunaan (M2), efisiensi (M3), integritas akses (M4) dan keandalan penyimpanan (M5). Sebelum coding, tinjau aturan. Setiap PR, lakukan review dan tes. Sebelum rilis, ukur dan tindak lanjuti. Gunakan checklist per atribut dengan reviewer, tanggal, hasil, temuan, PIC, tenggat dan bukti penutupan. Contoh interpretasi simulasi M3 sebesar 8/10 = 80% berarti target gagal dan dua permintaan lambat perlu ditelusuri.
-- Pertemuan 13–14 memakai WBS 1.1–6.2 pada tabel 3.1 dan 3.3 rancangan. Salin ke docs/management/ dengan kegiatan, ketergantungan, durasi kalender, tanggal, jam orang, PIC, biaya dan realisasi. Tiga pemicu biaya awal adalah jam kerja, transportasi dan internet. Catat biaya cloud terpisah sesuai pemakaian aktual. Tim memperbarui RACI dengan satu pihak akuntabel per kegiatan. Seluruh anggota melaporkan progres tiap malam di WhatsApp dan meninjau Issue melalui Google Meet di akhir milestone. Catat konflik, pilihan dan alasan keputusan koordinator.
-- Paket akhir mencakup sampul, identitas, daftar isi, Bab I–VIII, pustaka dan lampiran. Susun 10–12 slide sesuai rekomendasi bagian 7. Urutan 12 slide adalah tim, profil, masalah, pengguna, alternatif, arsitektur dan fitur, sequence dan integrasi, demo dan uji, SQA dan metrik, estimasi dan tim, manfaat, lalu kesimpulan. Semua anggota berlatih demo dan tanya jawab.
-- Sebelum mengumpulkan, cocokkan seluruh komponen bagian 10 dan checklist bagian 11. Buat docs/submission.md dengan nama berkas, versi, tautan, izin akses, pemeriksa dan status. Sertakan log AI yang menjelaskan alat, tujuan, hasil yang dipakai dan validasi manusia. Pisahkan bukti privat dan penilaian antaranggota dari repo publik.
+Urutan demo: masuk, catat contoh hari ini, tunjukkan kurang kas, koreksi, coba sisa melebihi bawa, buka rekap dan unduh CSV, buka analisis tahun 2026, lalu keluar. Pada Januari 2027 Beranda dan Analisis membuka tahun 2027 yang masih kosong, jadi pilih tahun 2026 untuk memperlihatkan data demo.
