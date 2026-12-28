@@ -81,6 +81,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:e2e
+      # Isi halaman saat tes gagal dicetak di sini, supaya penyebabnya bisa dibaca tanpa mengunduh laporan.
+      - name: Isi halaman pada tes yang gagal
+        if: failure()
+        run: find test-results -name error-context.md -exec cat {} +
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

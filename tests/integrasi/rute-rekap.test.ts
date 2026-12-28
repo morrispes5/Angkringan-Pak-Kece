@@ -5,6 +5,7 @@ import { buatAutentikasi } from '../../server/autentikasi';
 import { hariIni } from '../../shared/domain/tanggal';
 import type { Ringkasan } from '../../shared/domain/hitung';
 import type { Beranda, Rekap } from '../../shared/kontrak/jawaban';
+import { bacaCsv } from '../baca-csv';
 import { contoh, db, isiDataDasar, SANDI, SATE, simpan } from './alat';
 
 const ALAMAT = 'http://localhost:5173';
@@ -22,11 +23,6 @@ beforeEach(async () => {
   });
   kuki = masuk.headers.getSetCookie()[0]?.split(';')[0] ?? '';
 });
-
-const KOLOM: (keyof Ringkasan)[] = [
-  'hariDicatat', 'bawa', 'laku', 'sisa', 'omzet', 'setor', 'untungBarang', 'uangQris', 'uangTunai', 'uangMasuk',
-  'selisihKas', 'upah', 'pengeluaranLain', 'untungBersih',
-];
 
 describe('/api/rekap/csv', () => {
   it.each([
@@ -47,16 +43,16 @@ describe('/api/rekap/csv', () => {
     expect(csv.headers.get('cache-control')).toBe('no-store');
 
     const layar = await (await minta(`/rekap?periode=${periode}&${rentang}`)).json() as Rekap;
-    const angka = (r: Ringkasan) => KOLOM.map((k) => r[k] ?? '').join(';');
     // response.text() membuang BOM, jadi byte-nya diperiksa terpisah.
     const isi = await csv.bytes();
     expect([...isi.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    const baris = new TextDecoder().decode(isi).split('\r\n');
-    expect(baris[0]).toBe('sep=;');
-    expect(baris.slice(2, -1)).toEqual([
-      ...layar.baris.map((b) => `${b.label.replaceAll('–', '-')};${b.mulai};${b.akhir};${angka(b.ringkasan)}`),
-      `TOTAL;${layar.dari};${layar.sampai};${angka(layar.total)}`,
-    ]);
+    const { B } = bacaCsv(new TextDecoder().decode(isi)).tabel;
+    const angka = (r: Ringkasan) => [
+      r.bawa, r.sisa, r.laku, r.omzet, r.setor, r.untungBarang, r.upah, r.pengeluaranLain, r.untungBersih, r.uangMasuk,
+    ].map(String);
+    expect(B.map((b) => [
+      'Bawa', 'Sisa', 'Laku', 'Omzet', 'Setor ke pusat', 'Untung barang', 'Upah', 'Pengeluaran lain', 'UNTUNG BERSIH', 'Uang masuk',
+    ].map((k) => b[k]))).toEqual([...layar.baris.map((b) => angka(b.ringkasan)), angka(layar.total)]);
     expect(layar.total).toMatchObject({ hariDicatat: 3, hariBelumDiperiksa: 1, untungBersih: 28_000 * 2 - 32_000 });
   });
 
@@ -76,7 +72,21 @@ it('/api/beranda memakai cabang dari header dan tanggal Jakarta', async () => {
   expect(await (await minta('/beranda')).json()).toMatchObject({ cabang: { kodeCabang: 'ARP' }, hariIniDicatat: false });
 });
 
+it('/api/analisis: tahun, bulan, dan CSV-nya', async () => {
+  await simpan(contoh('2026-11-09'));
+  await simpan(contoh('2026-11-09'), { kodeCabang: 'BSD' });
+  expect(await (await minta('/analisis?tahun=2026')).json()).toMatchObject({ tahun: 2026, total: { hariDicatat: 1 } });
+  expect(await (await minta('/analisis')).json()).toMatchObject({ tahun: Number(hariIni().slice(0, 4)) });
+  expect(await (await minta('/analisis/bulan?bulan=2026-11')).json()).toMatchObject({ label: 'November 2026', hariJualan: 1 });
+  expect(await (await minta('/analisis/bulan')).json()).toMatchObject({ bulan: hariIni().slice(0, 7) });
+  const csv = await minta('/analisis/csv?bulan=2026-11', 'BSD');
+  expect(csv.headers.get('content-disposition')).toBe('attachment; filename="analisis-bsd-2026-11.csv"');
+  expect(await csv.text()).toContain('Cabang BSD (BSD)');
+  expect((await minta('/analisis?tahun=26')).status).toBe(400);
+  expect((await minta('/analisis/csv?bulan=2026-13')).status).toBe(400);
+});
+
 it('tanpa sesi semuanya ditolak', async () => {
   kuki = '';
-  for (const jalur of ['/beranda', '/rekap', '/rekap/csv']) expect((await minta(jalur)).status).toBe(401);
+  for (const jalur of ['/beranda', '/rekap', '/rekap/csv', '/analisis', '/analisis/bulan', '/analisis/csv']) expect((await minta(jalur)).status).toBe(401);
 });

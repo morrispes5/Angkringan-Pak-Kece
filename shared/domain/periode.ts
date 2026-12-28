@@ -52,6 +52,11 @@ export function labelPeriode(periode: Periode, tanggal: string): string {
   }
 }
 
+/** Salah bila bagian awal atau akhirnya terpotong, misalnya minggu yang melewati batas bulan. */
+export function periodeUtuh(periode: Periode, mulai: string, akhir: string): boolean {
+  return AWAL[periode](mulai) === mulai && AKHIR[periode](mulai) === akhir;
+}
+
 /** Memecah rentang menjadi periode berurutan. Periode di ujung dipotong mengikuti rentang, labelnya tetap utuh. */
 export function pecahPeriode(periode: Periode, dari: string, sampai: string): RentangPeriode[] {
   const hasil: RentangPeriode[] = [];
@@ -92,6 +97,6 @@ function* dalamRentang(harian: ReadonlyMap<string, Ringkasan>, { mulai, akhir }:
 }
 
 /** "2026-11-24" menjadi "24 Nov". */
-function tanggalBulan(tanggal: string): string {
+export function tanggalBulan(tanggal: string): string {
   return `${Number(tanggal.slice(8))} ${namaBulan(tanggal).slice(0, 3)}`;
 }

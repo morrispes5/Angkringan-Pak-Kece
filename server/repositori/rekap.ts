@@ -4,7 +4,7 @@ import type { AngkaHari, JumlahMenu } from '../../shared/domain/hitung.js';
 import type { RincianPengeluaran } from '../../shared/kontrak/jawaban.js';
 import type { Database } from '../db/koneksi.js';
 import {
-  detailPembelian, detailPenjualan, detailRetur, pembelian, pengeluaran, penjualan, retur,
+  detailPembelian, detailPenjualan, detailRetur, menu, pembelian, pengeluaran, penjualan, retur,
 } from '../db/skema.js';
 import { urutanPengeluaran } from './catatan.js';
 
@@ -85,6 +85,48 @@ export async function jumlahPerMenu(db: Database, r: Rentang): Promise<Map<strin
     hasil.set(kodeMenu, { bawa: 0, laku: 0, sisa: 0, omzet: 0, setor: 0, ...hasil.get(kodeMenu), ...angka });
   }
   return hasil;
+}
+
+export interface MenuPerHarga {
+  kodeMenu: string;
+  namaMenu: string;
+  hargaJual: number;
+  hargaBeli: number;
+  bawa: number;
+  sisa: number;
+  laku: number;
+  /** Tanggal pertama dan terakhir harga ini dipakai dalam rentang. */
+  pertama: string;
+  terakhir: string;
+}
+
+/** Jumlah tiap menu, dipisah menurut harga saat dicatat. Dengan begitu laku kali harga selalu tepat sama dengan omzetnya. */
+export function menuPerHarga(db: Database, r: Rentang): Promise<MenuPerHarga[]> {
+  const hariSama = (tabel: typeof pembelian | typeof retur) =>
+    and(eq(tabel.kodeCabang, penjualan.kodeCabang), eq(tabel.tanggal, penjualan.tanggal));
+  const pertama = sql<string>`min(${penjualan.tanggal})::text`;
+  return db.select({
+    kodeMenu: detailPenjualan.kodeMenu,
+    namaMenu: menu.namaMenu,
+    hargaJual: detailPenjualan.hargaJual,
+    hargaBeli: detailPenjualan.hargaBeli,
+    bawa: jumlah(detailPembelian.qty),
+    sisa: sql<number>`coalesce(sum(${detailRetur.qty}), 0)`.mapWith(Number),
+    laku: jumlah(detailPenjualan.qty),
+    pertama,
+    terakhir: sql<string>`max(${penjualan.tanggal})::text`,
+  }).from(penjualan)
+    .innerJoin(detailPenjualan, eq(detailPenjualan.noNota, penjualan.noNota))
+    .innerJoin(menu, eq(menu.kodeMenu, detailPenjualan.kodeMenu))
+    .innerJoin(pembelian, hariSama(pembelian))
+    .innerJoin(detailPembelian, and(
+      eq(detailPembelian.noPembelian, pembelian.noPembelian), eq(detailPembelian.kodeMenu, detailPenjualan.kodeMenu),
+    ))
+    .leftJoin(retur, hariSama(retur))
+    .leftJoin(detailRetur, and(eq(detailRetur.noRetur, retur.noRetur), eq(detailRetur.kodeMenu, detailPenjualan.kodeMenu)))
+    .where(dalam(penjualan, r))
+    .groupBy(detailPenjualan.kodeMenu, menu.namaMenu, detailPenjualan.hargaJual, detailPenjualan.hargaBeli)
+    .orderBy(asc(detailPenjualan.kodeMenu), asc(pertama));
 }
 
 /** Porsi laku tiap menu pada tiap tanggal. */

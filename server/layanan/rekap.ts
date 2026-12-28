@@ -12,31 +12,37 @@ import { GalatLayanan } from './galat.js';
 const HARI_TERBANYAK = 366 * 10;
 
 export function buatRekap(db: Database, cabang: Cabang, kueri: KueriRekap, hariIni: string): Promise<Rekap> {
+  return bacaSerentak(db, async (tx) => (await susunRekap(tx, cabang, kueri, hariIni)).rekap);
+}
+
+/** Harus dipanggil di dalam `bacaSerentak`. `harian` adalah ringkasan tiap tanggal yang dicatat. */
+export async function susunRekap(
+  tx: Database, cabang: Cabang, kueri: KueriRekap, hariIni: string,
+): Promise<{ rekap: Rekap; harian: Map<string, Ringkasan> }> {
   const { kodeCabang } = cabang;
   const { periode } = kueri;
-  return bacaSerentak(db, async (tx) => {
-    let { dari, sampai } = kueri;
-    if (!dari || !sampai) {
-      const { pertama } = await batasCatatan(tx, kodeCabang);
-      const bawaan = rentangBawaan(periode, hariIni, pertama ?? hariIni);
-      dari ??= bawaan.dari;
-      sampai ??= bawaan.sampai;
-    }
-    if (sampai < dari) throw new GalatLayanan(400, 'Tanggal akhir tidak boleh sebelum tanggal awal.');
-    if (sampai > tambahHari(dari, HARI_TERBANYAK)) throw new GalatLayanan(400, 'Rentang rekap maksimal 10 tahun.');
+  let { dari, sampai } = kueri;
+  if (!dari || !sampai) {
+    const { pertama } = await batasCatatan(tx, kodeCabang);
+    const bawaan = rentangBawaan(periode, hariIni, pertama ?? hariIni);
+    dari ??= bawaan.dari;
+    sampai ??= bawaan.sampai;
+  }
+  if (sampai < dari) throw new GalatLayanan(400, 'Tanggal akhir tidak boleh sebelum tanggal awal.');
+  if (sampai > tambahHari(dari, HARI_TERBANYAK)) throw new GalatLayanan(400, 'Rentang rekap maksimal 10 tahun.');
 
-    const rentang = { kodeCabang, dari, sampai };
-    const harian = await ringkasanPerTanggal(tx, rentang);
-    return {
-      periode,
-      dari,
-      sampai,
-      cabang,
-      baris: rekapPeriode(periode, dari, sampai, harian),
-      total: jumlahkan(harian.values()),
-      perMenu: await hasilPerMenu(tx, rentang),
-    };
-  });
+  const rentang = { kodeCabang, dari, sampai };
+  const harian = await ringkasanPerTanggal(tx, rentang);
+  const rekap = {
+    periode,
+    dari,
+    sampai,
+    cabang,
+    baris: rekapPeriode(periode, dari, sampai, harian),
+    total: jumlahkan(harian.values()),
+    perMenu: await hasilPerMenu(tx, rentang),
+  };
+  return { rekap, harian };
 }
 
 export async function buatBeranda(db: Database, cabang: Cabang, hariIni: string): Promise<Beranda> {

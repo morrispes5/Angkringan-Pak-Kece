@@ -30,5 +30,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: 'rahasia-tes-layar-minimal-32-karakter',
     },
     reuseExistingServer: !process.env.CI,
+    // Di CI, catatan server ikut tampil di log supaya kegagalan yang jarang muncul bisa ditelusuri.
+    stdout: process.env.CI ? 'pipe' : 'ignore',
   },
 });

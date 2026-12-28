@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { bacaCsv } from '../baca-csv';
 import { bukaDiCabang, simpanLewatApi, siapkan } from './alat';
 
 const ARP = { cabang: 'ARP', namaCabang: 'Cabang Arya Putra' };
@@ -44,20 +45,24 @@ test('U-09 dan U-17: laba per minggu, lalu CSV empat periode sama dengan layar',
     await expect(page.getByRole('status').filter({ hasText: berkas.suggestedFilename() })).toContainText('CSV diunduh');
     await berkas.saveAs(`${folder}/${periode.toLowerCase()}.csv`);
 
-    const [tanda, kepala = '', ...isi] = readFileSync(`${folder}/${periode.toLowerCase()}.csv`, 'utf8').trimEnd().split('\r\n');
-    expect(tanda).toBe('\uFEFFsep=;');
-    const kolom = kepala.split(';');
-    // Kolom di layar yang juga ada di CSV, berurutan.
+    const csv = bacaCsv(readFileSync(`${folder}/${periode.toLowerCase()}.csv`, 'utf8'));
+    expect(csv.judul).toBe(`REKAP ${periode.toUpperCase()} - ANGKRINGAN PAK KECE`);
+    expect(csv.kepala).toMatchObject({ Cabang: `${tempat.namaCabang} (${tempat.cabang})`, Pemeriksaan: expect.stringMatching(/^SEMUA COCOK/) });
+    // Kolom yang tampil di layar, berurutan.
     const harian = periode === 'Harian';
-    const sama = ['Periode', ...(harian ? [] : ['Hari dicatat']), 'Bawa', 'Laku', 'Sisa', 'Setor ke pusat', 'Untung barang',
-      'Uang masuk', 'Upah', 'Pengeluaran lain', 'Untung bersih'];
-    const dariCsv = isi.map((baris) => sama.map((k) => baris.split(';')[kolom.indexOf(k)]));
-    const polos = (teks: string) => teks.trim().replaceAll('–', '-').replace(/^(-?)Rp/, '$1').replace(/^(-?\d+(\.\d{3})+)$/, (t) => t.replaceAll('.', ''));
+    const kolomPeriode = { Harian: 'Tanggal', Mingguan: 'Minggu', Bulanan: 'Bulan', Tahunan: 'Tahun' }[periode] ?? '';
+    const kolom = [kolomPeriode, ...(harian ? [] : ['Hari dicatat']), 'Bawa', 'Laku', 'Sisa', 'Setor ke pusat', 'Untung barang',
+      'Uang masuk', 'Upah', 'Pengeluaran lain', 'UNTUNG BERSIH'];
+    const dariCsv = csv.tabel.B.map((baris) => kolom.map((k) => (baris[k] ?? '').replace(/^(Bulan|Tahun) /, '')));
+    const polos = (teks: string) => {
+      const isi = teks.trim().replaceAll('–', '-');
+      // Layar menulis tanda hubung untuk pengeluaran 0 dan uang yang belum diisi.
+      if (isi === '-') return '0';
+      return /^-?(Rp)?\d{1,3}(\.\d{3})*$/.test(isi) ? isi.replace('Rp', '').replaceAll('.', '') : isi;
+    };
     const dariLayar = await Promise.all((await tabelRekap(page).locator('tbody tr, tfoot tr').all())
       .map(async (tr) => (await tr.locator('td').allInnerTexts()).slice(1).map(polos)));
-    // Layar menulis tanda hubung untuk pengeluaran 0, dan untuk uang yang belum diisi.
-    expect(dariCsv.map((b) => b.map((v, i) => (sama[i] === 'Uang masuk' || sama[i] === 'Pengeluaran lain') && (v === '0' || v === '') ? 'nol' : v)))
-      .toEqual(dariLayar.map((b) => b.map((v, i) => (sama[i] === 'Uang masuk' || sama[i] === 'Pengeluaran lain') && (v === '0' || v === '-') ? 'nol' : v)));
+    expect(dariCsv).toEqual(dariLayar);
     expect(dariCsv.at(-1)?.[0]).toBe('TOTAL');
     expect(dariCsv.at(-1)?.at(-1)).toBe('48000');
   }
