@@ -118,73 +118,76 @@ export function FormulirCatatan({ catatan, onTersimpan, onMuatUlang, onKesalahan
   }
 
   return (
-    <form className="catat" noValidate onSubmit={simpan} onKeyDown={pindahKotak}>
+    <>
+      {/* Di luar formulir, supaya tombol di pertanyaannya tidak pernah ikut menyimpan. */}
       <JagaIsian tertunda={berubah(awal, isi)} />
-      {/* Dikunci selama menyimpan supaya ketikan baru tidak tertimpa jawaban server. */}
-      <fieldset className="contents" disabled={menyimpan}>
-        <div className="menu-grid">
-          {catatan.items.map((m) => (
-            <KartuMenu
-              key={m.kodeMenu}
-              menu={m}
-              porsi={isi.porsi[m.kodeMenu] ?? { bawa: '', sisa: '' }}
-              hitungan={hitungan.menu[m.kodeMenu] ?? { keadaan: 'kosong', laku: 0, untung: 0 }}
-              kesalahan={kesalahan}
-              onUbah={(kolom, nilai) =>
-                ubah(`${kolom}:${m.kodeMenu}`, (lama) => ubahPorsi(awal, lama, m.kodeMenu, kolom, nilai))}
-            />
-          ))}
-        </div>
-        <KesalahanIsian value={kesalahan}>
-          <BagianUang
-            isi={isi}
-            ringkasan={ringkasan}
-            onUbah={(kolom, perubahan) => ubah(kolom, (lama) => ({ ...lama, ...perubahan }))}
-          />
-        </KesalahanIsian>
-      </fieldset>
-      <RincianHasil ringkasan={ringkasan} />
-
-      <div className="sumbar">
-        <div className="sumbar-nums">
-          <Angka label="Bawa" nilai={angka(ringkasan.bawa)} />
-          <Angka label="Sisa dibalikin" nilai={angka(ringkasan.sisa)} />
-          <Angka label="Laku" nilai={angka(ringkasan.laku)} />
-          <Angka label="Setor ke pusat" nilai={rupiah(ringkasan.setor)} />
-          <div className="big">
-            <span>{libur ? 'Libur, upah tidak dihitung' : adaBelum ? 'Sisa belum lengkap' : 'Untung bersih'}</span>
-            <strong className={cn(ringkasan.untungBersih < 0 && 'neg')}>{rupiah(ringkasan.untungBersih)}</strong>
+      <form className="catat" noValidate onSubmit={simpan} onKeyDown={pindahKotak}>
+        {/* Dikunci selama menyimpan supaya ketikan baru tidak tertimpa jawaban server. */}
+        <fieldset className="contents" disabled={menyimpan}>
+          <div className="menu-grid">
+            {catatan.items.map((m) => (
+              <KartuMenu
+                key={m.kodeMenu}
+                menu={m}
+                porsi={isi.porsi[m.kodeMenu] ?? { bawa: '', sisa: '' }}
+                hitungan={hitungan.menu[m.kodeMenu] ?? { keadaan: 'kosong', laku: 0, untung: 0 }}
+                kesalahan={kesalahan}
+                onUbah={(kolom, nilai) =>
+                  ubah(`${kolom}:${m.kodeMenu}`, (lama) => ubahPorsi(awal, lama, m.kodeMenu, kolom, nilai))}
+              />
+            ))}
           </div>
-        </div>
-        <div className="sumbar-actions">
-          {catatan.sudahDicatat && (
-            <Button variant="dangerGhost" title="Hapus catatan hari ini" disabled={menyimpan} onClick={hapus}>
-              <IkonHapus />
-              <span className="sr-only">Hapus</span>
-            </Button>
-          )}
-          <Button
-            type="submit"
-            size="lg"
-            disabled={adaLebih || libur || menyimpan}
-            title={libur ? 'Isi bawa dulu. Kalau hari ini libur, tidak perlu disimpan.' : undefined}
-          >
-            {menyimpan ? 'Menyimpan...' : (
-              <>
-                <IkonSimpan />
-                {putus ? 'Coba lagi' : 'Simpan'}
-              </>
+          <KesalahanIsian value={kesalahan}>
+            <BagianUang
+              isi={isi}
+              ringkasan={ringkasan}
+              onUbah={(kolom, perubahan) => ubah(kolom, (lama) => ({ ...lama, ...perubahan }))}
+            />
+          </KesalahanIsian>
+        </fieldset>
+        <RincianHasil ringkasan={ringkasan} />
+
+        <div className="sumbar">
+          <div className="sumbar-nums">
+            <Angka label="Bawa" nilai={angka(ringkasan.bawa)} />
+            <Angka label="Sisa dibalikin" nilai={angka(ringkasan.sisa)} />
+            <Angka label="Laku" nilai={angka(ringkasan.laku)} />
+            <Angka label="Setor ke pusat" nilai={rupiah(ringkasan.setor)} />
+            <div className="big">
+              <span>{libur ? 'Libur, upah tidak dihitung' : adaBelum ? 'Sisa belum lengkap' : 'Untung bersih'}</span>
+              <strong className={cn(ringkasan.untungBersih < 0 && 'neg')}>{rupiah(ringkasan.untungBersih)}</strong>
+            </div>
+          </div>
+          <div className="sumbar-actions">
+            {catatan.sudahDicatat && (
+              <Button variant="dangerGhost" title="Hapus catatan hari ini" disabled={menyimpan} onClick={hapus}>
+                <IkonHapus />
+                <span className="sr-only">Hapus</span>
+              </Button>
             )}
-          </Button>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={adaLebih || libur || menyimpan}
+              title={libur ? 'Isi bawa dulu. Kalau hari ini libur, tidak perlu disimpan.' : undefined}
+            >
+              {menyimpan ? 'Menyimpan...' : (
+                <>
+                  <IkonSimpan />
+                  {putus ? 'Coba lagi' : 'Simpan'}
+                </>
+              )}
+            </Button>
+          </div>
+          {putus && (
+            <p className="sumbar-pesan" role="alert">
+              <IkonPeringatan />
+              {putus}
+            </p>
+          )}
         </div>
-        {putus && (
-          <p className="sumbar-pesan" role="alert">
-            <IkonPeringatan />
-            {putus}
-          </p>
-        )}
-      </div>
-    </form>
+      </form>
+    </>
   );
 }
 

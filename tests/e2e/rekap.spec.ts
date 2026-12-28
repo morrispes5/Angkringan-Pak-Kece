@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { bacaCsv } from '../baca-csv';
-import { bukaDiCabang, simpanLewatApi, siapkan } from './alat';
+import { bukaDiCabang, isiSetahun, simpanLewatApi, siapkan } from './alat';
 
 const ARP = { cabang: 'ARP', namaCabang: 'Cabang Arya Putra' };
 const pilih = (page: Page, periode: string) => page.getByRole('tab', { name: periode, exact: true }).click();
@@ -66,6 +66,26 @@ test('U-09 dan U-17: laba per minggu, lalu CSV empat periode sama dengan layar',
     expect(dariCsv.at(-1)?.[0]).toBe('TOTAL');
     expect(dariCsv.at(-1)?.at(-1)).toBe('48000');
   }
+});
+
+test('U-13: rekap 365 hari dibuka sepuluh kali', async ({ page, request }, info) => {
+  test.slow();
+  const tempat = await siapkan(request, info);
+  await isiSetahun(tempat, '2025-01-01');
+  await bukaDiCabang(page, tempat, '/beranda');
+  const lama: number[] = [];
+  for (let i = 0; i < 10; i++) {
+    // Setiap percobaan membuka halaman dari awal, lalu memilih satu tahun penuh.
+    const mulai = performance.now();
+    await page.goto('/rekap');
+    await pilih(page, 'Bulanan');
+    await page.getByLabel('Pilih tahun').selectOption('2025');
+    await expect(page.locator('.stat-main .stat-sub')).toHaveText('365 hari dicatat');
+    await expect(jumlah(page).last()).toHaveText('Rp33.945.000');
+    lama.push(Math.round(performance.now() - mulai));
+  }
+  info.annotations.push({ type: 'M3', description: `${lama.filter((l) => l <= 3000).length} dari 10 paling lama 3 detik. Milidetik: ${lama.join(', ')}` });
+  expect(lama.filter((l) => l <= 3000).length, lama.join(', ')).toBeGreaterThanOrEqual(9);
 });
 
 test('U-10: laba akhir dan awal tahun tidak tercampur', async ({ page, request }, info) => {

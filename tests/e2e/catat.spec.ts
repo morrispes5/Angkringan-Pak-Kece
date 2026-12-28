@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { hariIni, tambahHari } from '../../shared/domain/tanggal';
 import type { CatatanHarian } from '../../shared/kontrak/jawaban';
+import { rupiah } from '../../src/lib/format';
 import { kirim, siapkan, type Tempat } from './alat';
 
 async function buka(page: Page, tempat: Tempat, tanggal: string) {
@@ -164,6 +165,29 @@ test('U-07 dan U-08: koreksi sisa, lalu harga menu yang diubah tidak mengubah ca
   await expect(kartu(page, sate)).toContainText('Rp3.500');
 });
 
+test('U-11: sepuluh nilai sisa menghasilkan sepuluh laba yang tepat, di layar dan di server', async ({ page, request }, info) => {
+  test.slow();
+  const tempat = await siapkan(request, info);
+  await buka(page, tempat, '2025-03-14');
+  await uang(page, 'Upah harian').fill('10000');
+  await porsi(page, 'Bawa', tempat.sate).fill('40');
+  const tepat: string[] = [];
+  for (const [sisa, laba] of [
+    [0, 30_000], [5, 25_000], [10, 20_000], [15, 15_000], [20, 10_000], [25, 5000], [30, 0], [35, -5000], [39, -9000], [40, -10_000],
+  ] as const) {
+    await porsi(page, 'Sisa', tempat.sate).fill(String(sisa));
+    await expect(bersih(page)).toHaveText(rupiah(laba));
+    const jawaban = page.waitForResponse((r) => r.request().method() === 'PUT');
+    await tombolSimpan(page).click();
+    const hasil = await (await jawaban).json() as CatatanHarian;
+    expect(hasil.ringkasan.untungBersih, `sisa ${sisa}`).toBe(laba);
+    await expect(tombolSimpan(page)).toBeEnabled();
+    tepat.push(`${sisa}=${laba}`);
+  }
+  info.annotations.push({ type: 'M1', description: `${tepat.length} dari 10 tepat: ${tepat.join(', ')}` });
+  expect(await jumlahHari(request, tempat.cabang)).toBe(1);
+});
+
 test('U-15: jaringan putus setelah mengirim, lalu kirim ulang, lima tanggal', async ({ page, request }, info) => {
   test.slow();
   const tempat = await siapkan(request, info);
@@ -307,6 +331,54 @@ test('isian yang belum disimpan dijaga saat pindah tanggal, halaman, dan cabang'
   await porsi(page, 'Bawa', tempat.sate).fill('');
   await page.getByRole('button', { name: 'Hari sebelumnya' }).click();
   await expect(page).toHaveURL(/tanggal=2025-03-26$/);
+});
+
+test('"Buang isian" benar-benar membuang: tidak menyimpan catatan baru dan tidak mengubah yang lama', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  const buang = page.getByRole('dialog', { name: 'Isian belum disimpan' }).getByRole('button', { name: 'Buang isian' });
+  let kiriman = 0;
+  page.on('request', (r) => {
+    if (r.method() === 'PUT') kiriman += 1;
+  });
+  await buka(page, tempat, '2025-04-08');
+  await isiContoh(page, tempat);
+  await page.getByRole('button', { name: 'Hari sebelumnya' }).click();
+  await buang.click();
+  await expect(porsi(page, 'Bawa', tempat.sate)).toHaveValue('');
+  expect(await jumlahHari(request, tempat.cabang)).toBe(0);
+
+  // Koreksi yang dibuang juga tidak boleh menimpa catatan yang sudah tersimpan.
+  await page.goto('/catat?tanggal=2025-04-08');
+  await isiContoh(page, tempat);
+  await simpan(page, 'Rp28.000');
+  await porsi(page, 'Sisa', tempat.sate).fill('12');
+  await page.getByRole('link', { name: 'Tutorial' }).click();
+  await buang.click();
+  await expect(page.getByRole('heading', { name: 'Tutorial' })).toBeVisible();
+  expect((await catatanDi(request, tempat.cabang, '2025-04-08')).ringkasan.untungBersih).toBe(28_000);
+  expect(kiriman).toBe(1);
+});
+
+test('pindah tanggal selagi menyimpan: jawaban yang datang belakangan tidak mengganggu halaman baru', async ({ page, request }, info) => {
+  const tempat = await siapkan(request, info);
+  await buka(page, tempat, '2025-04-10');
+  await isiContoh(page, tempat);
+  let lepaskan = () => {};
+  const tertahan = new Promise<void>((selesai) => { lepaskan = selesai; });
+  await page.route('**/api/harian', async (rute) => {
+    const jawaban = await rute.fetch();
+    await tertahan;
+    await rute.fulfill({ response: jawaban });
+  });
+  await tombolSimpan(page).click();
+  await page.getByRole('button', { name: 'Hari sebelumnya' }).click();
+  await page.getByRole('button', { name: 'Buang isian' }).click();
+  await expect(page).toHaveURL(/tanggal=2025-04-09$/);
+  await expect(porsi(page, 'Bawa', tempat.sate)).toHaveValue('');
+  lepaskan();
+  await expect(page.getByRole('status').filter({ hasText: 'Untung bersih Rp28.000.' })).toHaveCount(1);
+  await expect(porsi(page, 'Bawa', tempat.sate)).toHaveValue('');
+  await expect(lencana(page)).toHaveText('Belum dicatat');
 });
 
 test('catatan yang diubah perangkat lain tidak tertimpa', async ({ page, request, browser }, info) => {
